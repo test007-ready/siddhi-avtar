@@ -42,3 +42,15 @@ Python/_cache/
 # Source videos (already in public/videos/)
 Siddhi vedios/
 Python/
+
+# Repo snapshot output (setup.sh)
+REPO_SNAPSHOT.txt
+
+# Agent scratch: served-HTML captures and quarantined orphan components
+.site-home.html
+.site-page.js
+.legacy-root/
+
+# Agent scratch: probe dumps and verification screenshots must never reach a commit
+.tmp-*/
+.tmp-*
