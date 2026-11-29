@@ -38,6 +38,9 @@
     "app/android",
     "app/dist",
     "app/node_modules",
-    "app/reference"
+    "app/public",
+    "app/reference",
+    "app/capacitor.config.ts",
+    "app/vite.config.ts"
   ]
 }
