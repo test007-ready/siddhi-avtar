@@ -1,0 +1,545 @@
+﻿# SIDDHI v5 - Complete Open-Source Infrastructure Stack
+# All services battle-tested, permissively licensed, zero extra cost
+x-common: &common
+  restart: unless-stopped
+  networks:
+    - siddhi-net
+
+services:
+  # ============================================
+  # LAYER 1: COMPUTE & ORCHESTRATION
+  # ============================================
+
+  # Siddhi API - Control Plane (Zero-dep Node)
+  siddhi-api:
+    <<: *common
+    build: ./api
+    container_name: siddhi-api
+    networks:
+      - siddhi-net
+      - siddhi-ai-net
+      - lead-net
+    env_file: .env
+    environment:
+      - PGHOST=siddhi-pg
+      - PGUSER=${PGUSER:-postgres}
+      - PGDATABASE=${PGDATABASE:-siddhi}
+      - PGPASSWORD=${PGPASSWORD:?set PGPASSWORD}
+      - BASIC=${BASIC:?set BASIC}
+      - HOOK_TOKEN=${HOOK_TOKEN:?set HOOK_TOKEN}
+      - N8N_URL=http://siddhi-n8n:5678
+      - OMNI_URL=http://siddhi-omniroute:20128
+      - EMBED_URL=http://siddhi-embed:8081
+      - STEEL_URL=http://siddhi-steel:3000
+      - VOICE_URL=http://siddhi-voice:8090
+      - CHATTERBOX_URL=http://siddhi-chatterbox:8091
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - SARVAM_TTS_MODEL=bulbul:v4-flash
+      - SARVAM_TTS_SPEAKER=ritu_hi_customer_warm
+      - ZERNIO_API_KEY=${ZERNIO_API_KEY:-}
+      - ZERNIO_BASE_URL=${ZERNIO_BASE_URL:-https://zernio.com/api/v1}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-https://band-permanent-governmental-put.trycloudflare.com/api/google/callback}
+      - GOOGLE_GA4_PROPERTY_ID=${GOOGLE_GA4_PROPERTY_ID:-}
+      - PORT=3100
+      - WAHA_URL=http://lead-engine-waha-1:3000
+      - WAHA_API_KEY=${WAHA_API_KEY:-}
+      - WAHA_SESSION=${WAHA_SESSION:-default}
+      - LEAD_ENGINE_URL=http://lead-engine-api:3010
+      - LE_API_TOKEN_FILE=/run/secrets/le-api-token
+      - OWNER_WHATSAPP=${OWNER_WHATSAPP:-916261031710}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+      - AUDIENCE_EMAIL_CAP=${AUDIENCE_EMAIL_CAP:-100}
+      - MEDIA_DIR=/app/media
+    ports:
+      - "127.0.0.1:3012:3100"
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - /opt/siddhi-ai/watchdog:/var/watchdog
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /opt/siddhi-ai/migrations:/app/migrations:ro
+      # Post Studio assets: durable across rebuilds, so a rebuilt container never loses a rendered post.
+      - /opt/siddhi-ai/media:/app/media
+    secrets:
+      - source: le-api-token
+        target: /run/secrets/le-api-token
+    mem_limit: 600m
+    memswap_limit: 768m
+    depends_on:
+      siddhi-pg:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3100/ready || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # PostgreSQL 16 + pgvector - Primary Database
+  siddhi-pg:
+    <<: *common
+    image: pgvector/pgvector:pg16
+    container_name: siddhi-pg
+    environment:
+      POSTGRES_USER: ${PGUSER:-postgres}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?set PGPASSWORD}
+      POSTGRES_DB: ${PGDATABASE:-siddhi}
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    command: postgres -c shared_buffers=256MB -c max_connections=50 -c work_mem=16MB -c maintenance_work_mem=64MB -c effective_cache_size=1536MB -c log_min_duration_statement=1000
+    volumes:
+      - siddhi-pg-data:/var/lib/postgresql/data
+    mem_limit: 512m
+    memswap_limit: 640m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d siddhi"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Redis - Cache & Rate Limiting
+  siddhi-redis:
+    <<: *common
+    image: redis:7-alpine
+    container_name: siddhi-redis
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    mem_limit: 256m
+    memswap_limit: 320m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # PostgREST - Instant REST API over Postgres
+  siddhi-postgrest:
+    <<: *common
+    image: postgrest/postgrest:v12.2.3
+    container_name: siddhi-postgrest
+    ports:
+      - "127.0.0.1:3005:3000"
+    environment:
+      PGRST_DB_URI: postgres://postgres:${PGPASSWORD:?set PGPASSWORD}@siddhi-pg:5432/siddhi
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: siddhi_anon
+      PGRST_DB_USE_LEGACY_GUCS: false
+      PGRST_DB_POOL: 8
+      PGRST_DB_MAX_ROWS: 1000
+    mem_limit: 256m
+    memswap_limit: 320m
+    depends_on:
+      siddhi-pg:
+        condition: service_healthy
+    # NO healthcheck â€” this image is a bare PostgREST binary: no shell, no curl, no wget.
+    # The old curl probe always failed ("executable file not found"), docker marked the
+    # perfectly healthy service unhealthy and the stack force-restarted it every ~6 min.
+    # Liveness is proven from the host: curl http://127.0.0.1:3005/
+
+  # ============================================
+  # LAYER 2: PROXY & GATEWAY
+  # ============================================
+
+  # siddhi-ai - nginx PWA Gateway
+  siddhi-ai:
+    <<: *common
+    image: nginx:1.27-alpine
+    container_name: siddhi-ai
+    # n8n and steel sit on siddhi-ai-net; without it their hostnames never resolve from nginx and
+    # /mcp-server/ + /n8n/ answer 502. Listing networks replaces the value inherited from *common.
+    networks:
+      - siddhi-net
+      - siddhi-ai-net
+    ports:
+      - "8080:80"
+      - "3211:3211"
+    volumes:
+      - ./www:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./secrets/htpasswd:/etc/nginx/.htpasswd:ro
+    mem_limit: 128m
+    memswap_limit: 192m
+    depends_on:
+      siddhi-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ============================================
+  # LAYER 3: AI GATEWAY & EMBEDDINGS
+  # ============================================
+
+  # OmniRoute - AI Gateway
+  siddhi-omniroute:
+    <<: *common
+    image: diegosouzapw/omniroute:latest
+    container_name: siddhi-omniroute
+    environment:
+      - NODE_ENV=production
+      - INITIAL_PASSWORD=${OMNI_PASS:?set OMNI_PASS}
+      - INITIAL_EMAIL=ceo@kalki-intelligence.in
+    volumes:
+      - siddhi-omniroute-data:/root/.omniroute
+    mem_limit: 1536m
+    memswap_limit: 2048m
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:20128/api/health', r=>process.exit(r.statusCode<500?0:1)).on('error', ()=>process.exit(1))"]
+      interval: 30s
+      timeout: 6s
+      retries: 5
+      start_period: 30s
+
+  # siddhi-embed - Semantic Embeddings (retired: RAG deleted 18 Nov, re-enable with --profile legacy-rag)
+  siddhi-embed:
+    <<: *common
+    profiles: ["legacy-rag"]
+    restart: "no"
+    build:
+      context: ./infra
+      dockerfile: Dockerfile.embed
+    container_name: siddhi-embed
+    mem_limit: 600m
+    memswap_limit: 768m
+    environment:
+      - FASTEMBED_CACHE_PATH=/root/.fastembed
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health',timeout=4)\" || exit 1"]
+      interval: 30s
+      timeout: 6s
+      retries: 5
+      start_period: 60s
+
+  # ============================================
+  # LAYER 3B: VOICE STACK (STT + TTS)
+  # ============================================
+
+  # siddhi-voice - Voice: whisper.cpp STT + Piper/edge-tts TTS
+  siddhi-voice:
+    <<: *common
+    build:
+      context: ./infra
+      dockerfile: Dockerfile.voice
+    container_name: siddhi-voice
+    ports:
+      - "8090:8090"
+    mem_limit: 1100m
+    memswap_limit: 1300m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8090/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # siddhi-chatterbox - Emotional TTS (Resemble AI Chatterbox)
+  siddhi-chatterbox:
+    <<: *common
+    build:
+      context: ./infra
+      dockerfile: Dockerfile.chatterbox
+    container_name: siddhi-chatterbox
+    ports:
+      - "8091:8091"
+    volumes:
+      - chatterbox_cache:/opt/chatterbox-cache
+    mem_limit: 1100m
+    memswap_limit: 1300m
+    environment:
+      - HF_HOME=/opt/chatterbox-cache
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8091/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # siddhi-voice-call - Real-time Voice Call Server (retired: replaced by Sarvam WSS, --profile legacy-voice)
+  siddhi-voice-call:
+    <<: *common
+    profiles: ["legacy-voice"]
+    restart: "no"
+    build:
+      context: ./infra
+      dockerfile: Dockerfile.voice-call
+    container_name: siddhi-voice-call
+    ports:
+      - "8092:8092"
+    mem_limit: 512m
+    memswap_limit: 640m
+    depends_on:
+      siddhi-api:
+        condition: service_healthy
+      siddhi-voice:
+        condition: service_healthy
+
+  # ============================================
+  # LAYER 3C: AGENT COMPUTER (Browser Automation)
+  # ============================================
+
+  # Steel Browser - Long-lived authenticated sessions
+  siddhi-steel:
+    <<: *common
+    image: ghcr.io/steel-dev/steel-browser:latest
+    container_name: siddhi-steel
+    shm_size: "512m"
+    mem_limit: 1536m
+    memswap_limit: 2048m
+    ports:
+      - "3008:3000"
+    volumes:
+      - steel_sessions:/app/sessions
+    environment:
+      - CHROME_ARGS=--no-sandbox --disable-dev-shm-usage
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:3000/v1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # Glassbox - Interactive Xvfb + Openbox + noVNC + Firefox (retired by owner 29 Nov; --profile desktop)
+  siddhi-glassbox:
+    <<: *common
+    profiles: ["desktop"]
+    restart: "no"
+    build:
+      context: ./infra
+      dockerfile: Dockerfile.glassbox
+    container_name: siddhi-glassbox
+    shm_size: "512m"
+    mem_limit: 1536m
+    memswap_limit: 2048m
+    ports:
+      - "127.0.0.1:6901:6901"
+    volumes:
+      - glassbox_home:/root
+    networks:
+      - siddhi-net
+      - siddhi-ai-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:6901/ >/dev/null && curl -sf http://127.0.0.1:6902/status >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  # ============================================
+  # LAYER 4: WORKFLOW ENGINE (n8n)
+  # ============================================
+
+  siddhi-n8n:
+    <<: *common
+    image: n8nio/n8n:2.46.6
+    container_name: siddhi-n8n
+    environment:
+      N8N_PORT: 5678
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set N8N_ENCRYPTION_KEY}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_HIDE_USAGE_STATS: "true"
+      EXECUTIONS_DATA_SAVE_ON_ERROR: all
+      N8N_MCP: "true"
+      N8N_MCP_ENABLED: "true"
+      N8N_PATH: /n8n/
+    ports:
+      - "5678:5678"
+    volumes:
+      - siddhi-n8n-data:/home/node/.n8n
+      - ./workflows:/data/workflows:ro
+    mem_limit: 1536m
+    memswap_limit: 2048m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 30s
+      timeout: 6s
+      retries: 5
+      start_period: 30s
+
+  # ============================================
+  # LAYER 5: SSO & IDENTITY
+  # ============================================
+
+  # Authentik - SSO / OIDC / Forward-Auth (retired by owner 29 Nov; --profile sso)
+  siddhi-authentik-server:
+    image: ghcr.io/goauthentik/server:2024.12.1
+    container_name: siddhi-authentik-server
+    profiles: ["sso"]
+    restart: "no"
+    command: server
+    mem_limit: 768m
+    memswap_limit: 768m
+    ports:
+      - "9001:9000"
+    environment:
+      AUTHENTIK_REDIS__HOST: siddhi-redis
+      AUTHENTIK_POSTGRESQL__HOST: siddhi-pg
+      AUTHENTIK_POSTGRESQL__NAME: authentik
+      AUTHENTIK_POSTGRESQL__USER: postgres
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${PGPASSWORD:?set PGPASSWORD}
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?set AUTHENTIK_SECRET_KEY}
+      AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL:-ceo@kalki-intelligence.in}
+      AUTHENTIK_BOOTSTRAP_PASSWORD: ${AUTHENTIK_BOOTSTRAP_PASSWORD:?set AUTHENTIK_BOOTSTRAP_PASSWORD}
+      AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+      AUTHENTIK_LOG_LEVEL: warning
+    depends_on:
+      siddhi-pg:
+        condition: service_healthy
+      siddhi-redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/-/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  siddhi-authentik-worker:
+    image: ghcr.io/goauthentik/server:2024.12.1
+    container_name: siddhi-authentik-worker
+    profiles: ["sso"]  # disabled 2026-11-19: crash-looped 11k times, nothing depends on it. Re-enable: docker compose --profile sso up -d
+    restart: "no"
+    command: worker
+    mem_limit: 440m
+    memswap_limit: 560m
+    environment:
+      AUTHENTIK_REDIS__HOST: siddhi-redis
+      AUTHENTIK_POSTGRESQL__HOST: siddhi-pg
+      AUTHENTIK_POSTGRESQL__NAME: authentik
+      AUTHENTIK_POSTGRESQL__USER: postgres
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${PGPASSWORD:?set PGPASSWORD}
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?set AUTHENTIK_SECRET_KEY}
+      AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL:-ceo@kalki-intelligence.in}
+      AUTHENTIK_BOOTSTRAP_PASSWORD: ${AUTHENTIK_BOOTSTRAP_PASSWORD:?set AUTHENTIK_BOOTSTRAP_PASSWORD}
+      AUTHENTIK_LOG_LEVEL: warning
+    depends_on:
+      siddhi-authentik-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/-/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # ============================================
+  # LAYER 6: EMAIL & MARKETING
+  # ============================================
+
+  siddhi-listmonk:
+    <<: *common
+    profiles: ["legacy-mail"]
+    restart: "no"
+    image: listmonk/listmonk:v4.1.0
+    container_name: siddhi-listmonk
+    ports:
+      - "9000:9000"
+    environment:
+      LISTMONK_app__address: 0.0.0.0:9000
+      LISTMONK_db__host: siddhi-pg
+      LISTMONK_db__port: 5432
+      LISTMONK_db__user: postgres
+      LISTMONK_db__password: ${PGPASSWORD:?set PGPASSWORD}
+      LISTMONK_db__database: listmonk
+      LISTMONK_db__ssl_mode: disable
+    depends_on:
+      siddhi-pg:
+        condition: service_healthy
+    mem_limit: 256m
+    memswap_limit: 320m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/admin/login || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ============================================
+  # LAYER 7: SEARCH & SCRAPING
+  # ============================================
+
+  # SearXNG lives in the lead-engine project (/opt/searxng) tuned for lead discovery.
+  # siddhi-api reaches it at http://searxng:8080 over the shared lead-net â€” never duplicate it here.
+
+  # ============================================
+  # LAYER 8: PAPERCLIP — agent orchestration (CEO-claim, founder-only)
+  # ============================================
+
+  # Paperclip control plane — retired (--profile paperclip)
+  siddhi-paperclip:
+    <<: *common
+    profiles: ["paperclip"]
+    restart: "no"
+    image: ghcr.io/paperclipai/paperclip:latest
+    container_name: siddhi-paperclip
+    ports:
+      - "127.0.0.1:3211:3100"
+    environment:
+      - PAPERCLIP_HOME=/paperclip
+      - HOST=0.0.0.0
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+      - PAPERCLIP_TOOL_ACTION_SIGNING_SECRET=${PAPERCLIP_TOOL_ACTION_SIGNING_SECRET}
+      - PAPERCLIP_TELEMETRY_DISABLED=1
+      - DO_NOT_TRACK=1
+      - PAPERCLIP_PUBLIC_URL=${PAPERCLIP_PUBLIC_URL:-http://127.0.0.1:3211}
+    volumes:
+      - paperclip-data:/paperclip
+    mem_limit: 640m
+    memswap_limit: 1024m
+    stop_grace_period: 90s
+
+  # siddhi-mcp — every SIDDHI API endpoint as one MCP connector (read-only unless tapped)
+  siddhi-mcp:
+    <<: *common
+    image: siddhi-ai-siddhi-api:latest
+    container_name: siddhi-mcp
+    command: ["node", "/src/mcp-bridge/server.mjs"]
+    environment:
+      - PORT=3900
+      - SIDDHI_MCP_KEY=${SIDDHI_MCP_KEY}
+      - SIDDHI_API_URL=http://siddhi-api:3100
+      - SIDDHI_SRC_DIRS=/src
+      - HOOK_TOKEN=${HOOK_TOKEN}
+      - SIDDHI_MCP_TAP=outbound
+    volumes:
+      - /opt/siddhi-ai/api:/src:ro
+    mem_limit: 256m
+    memswap_limit: 320m
+    depends_on:
+      siddhi-api:
+        condition: service_healthy
+
+  # ============================================
+  # NETWORKS & VOLUMES
+  # ============================================
+
+secrets:
+  le-api-token:
+    file: /opt/siddhi-ai/secrets/le-api-token
+
+networks:
+  siddhi-net:
+    driver: bridge
+  siddhi-ai-net:
+    external: true
+    name: siddhi-ai_siddhi-ai-net
+  lead-net:
+    external: true
+    name: lead-engine_lead-net
+
+volumes:
+  siddhi-pg-data:
+  siddhi-n8n-data:
+  siddhi-omniroute-data:
+  steel_sessions:
+  chatterbox_cache:
+  glassbox_home:
+  paperclip-data:

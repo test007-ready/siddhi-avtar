@@ -1,0 +1,1548 @@
+{
+  "version": 1,
+  "sourceName": "Owner connected-platform business workflow benchmark",
+  "sourceSha256": "bd178bfaca21df115755369069724e852cae753cb4096e10931904f8957279a1",
+  "definitionsOnly": true,
+  "policy": "Reads, research and drafts may be autonomous. Any external send, publish, spend, delete or cloud write requires explicit owner approval, regardless of the source gate label.",
+  "scoring": {
+    "correctness": 0.4,
+    "latency": 0.2,
+    "recovery": 0.15,
+    "manualEffort": 0.15,
+    "tokenEfficiency": 0.1
+  },
+  "domains": [
+    {
+      "id": 1,
+      "name": "Email, Calendar & Executive Triage"
+    },
+    {
+      "id": 2,
+      "name": "Google Business Profile, Reviews & Local Reputation"
+    },
+    {
+      "id": 3,
+      "name": "Competitor Intelligence & Signal Lead Hunting — SHIKARI"
+    },
+    {
+      "id": 4,
+      "name": "Social Content, Real-Photo Campaigns & Motion Reels"
+    },
+    {
+      "id": 5,
+      "name": "WhatsApp, Messaging & Omnichannel Lead Conversion"
+    },
+    {
+      "id": 6,
+      "name": "CRM Pipeline, Sales Follow-Ups & Deal Hygiene"
+    },
+    {
+      "id": 7,
+      "name": "Paid Ads Management, Attribution & Optimization"
+    },
+    {
+      "id": 8,
+      "name": "E-Commerce, Blogs, SEO & Conversion Recovery"
+    },
+    {
+      "id": 9,
+      "name": "Finance, Billing, GST/Invoicing & Collections"
+    },
+    {
+      "id": 10,
+      "name": "Ops, Project Delivery, Support & Sovereign Governance"
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "domainId": 1,
+      "chain": "Gmail/Outlook → CRM lookup → reply draft",
+      "expectedResult": "Priority-ranked inbox batch card with context-aware reply drafts referencing past deal notes (0 emails sent)",
+      "sourceGate": "AUTO + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-omni",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 2,
+      "domainId": 1,
+      "chain": "Approved email triage batch → Gmail/Outlook send → CRM log",
+      "expectedResult": "Exact approved replies sent under 100/day cold cap, 1 CRM activity logged per thread, 44px signed receipt",
+      "sourceGate": "TAP + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-omni",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 3,
+      "domainId": 1,
+      "chain": "Inbound meeting email → Google/Outlook Calendar free-busy → slot proposal",
+      "expectedResult": "3 conflict-free IST time slots drafted into reply with timezone-safe invite preview",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-omni",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 4,
+      "domainId": 1,
+      "chain": "Confirmed slot reply → Calendar invite + Meet/Zoom link → WhatsApp reminder",
+      "expectedResult": "Single calendar event created (deduped by thread ID) + 2-hour pre-call reminder scheduled",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-omni",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 5,
+      "domainId": 1,
+      "chain": "Unanswered sent proposal (>48h) → Gmail thread check → polite nudge draft",
+      "expectedResult": "Short value-first follow-up staged only if prospect has not replied across email or WhatsApp",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-omni",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 6,
+      "domainId": 1,
+      "chain": "Email PDF attachment (contract/deck) → Google Drive folder → Notion/CRM summary",
+      "expectedResult": "File saved to `/Clients/<Name>/` (hash-deduped) + 5-bullet key terms & deadline card",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-omni",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 7,
+      "domainId": 1,
+      "chain": "Daily 08:30 IST scan (Gmail + Calendar + CRM + Tasks) → Morning Soundbox Brief",
+      "expectedResult": "Single executive brief + cached Hindi/English Sarvam audio summary only when actionable items exist",
+      "sourceGate": "AUTO + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-omni",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 8,
+      "domainId": 1,
+      "chain": "Meeting ended (Calendar) → transcript/notes → action items → Linear/Asana + follow-up email",
+      "expectedResult": "Owner-assigned tasks staged + client recap email draft citing exact discussed commitments",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-omni",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 9,
+      "domainId": 1,
+      "chain": "VIP sender email arrives → instant WhatsApp/Slack ping → 1-tap reply card",
+      "expectedResult": "Sub-10s high-priority alert with pre-read attachment summary and 3 quick-reply chips",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-omni",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 10,
+      "domainId": 1,
+      "chain": "Cold bounce / unsubscribe reply (Gmail/IMAP) → `siddhi_suppress` → CRM DNC tag",
+      "expectedResult": "Contact immediately suppressed across all outbound channels with zero future sends",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-omni",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 11,
+      "domainId": 2,
+      "chain": "New 4★–5★ GBP reviews (Google/Zernio) → local-language replies → batch stack",
+      "expectedResult": "1 batched approval card with varied, non-robotic English/Hinglish replies referencing reviewer's actual comment",
+      "sourceGate": "TAP + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 12,
+      "domainId": 2,
+      "chain": "New 1★–3★ GBP review → CRM/invoice cross-check → escalation alert + de-escalation draft",
+      "expectedResult": "Urgent coral card within 2 min linking customer order/visit history + calm owner-resolution reply",
+      "sourceGate": "TAP + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 13,
+      "domainId": 2,
+      "chain": "Shop details + GBP link → Compliant Dual-Option QR Standee → R2 PDF",
+      "expectedResult": "Print-ready counter QR PDF + policy-safe landing page (equal Google Review + Direct WA Help, zero gating)",
+      "sourceGate": "AUTO + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 14,
+      "domainId": 2,
+      "chain": "Weekly GBP audit → competitor top-3 Maps scrape (Steel) → keyword/category gap plan",
+      "expectedResult": "0–100 local health score + exact missing categories, services, and Q&A updates staged for 1 tap",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 15,
+      "domainId": 2,
+      "chain": "Shop holiday/hours voice note → GBP special hours + WA away rule + IG Story draft",
+      "expectedResult": "Synchronized holiday hours across GBP, WhatsApp greeting, and social story staged as 1 bundle",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 16,
+      "domainId": 2,
+      "chain": "New GBP customer question (Q&A) → business playbook lookup → answer draft",
+      "expectedResult": "Grounded answer citing verified timings/pricing (zero hallucinated claims) staged for approval",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 17,
+      "domainId": 2,
+      "chain": "Weekly real shop photos (Drive/WhatsApp) → geo-tag & polish → GBP photo upload",
+      "expectedResult": "3 crisp, authentic venue/product photos queued to GBP without distorted AI artifacts",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 18,
+      "domainId": 2,
+      "chain": "GBP monthly insights (calls, directions, clicks) → Google Sheets → ROI report",
+      "expectedResult": "Deduplicated monthly metrics row + plain-language trend summary comparing prior 30 days",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 19,
+      "domainId": 2,
+      "chain": "Post-visit/post-bill webhook (POS/CRM) → 2-hour delay → polite WhatsApp review link",
+      "expectedResult": "Single non-incentivized review invitation sent once per customer per 60 days (frequency-capped)",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 20,
+      "domainId": 2,
+      "chain": "Justdial / Practo / TripAdvisor new review (Steel delta) → unified inbox → reply draft",
+      "expectedResult": "Cross-directory review captured with source URL + platform-appropriate reply staged",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 21,
+      "domainId": 3,
+      "chain": "Rival Google Maps 1★–3★ review (Steel delta) → XML fence → SearXNG OSINT → CRM lead",
+      "expectedResult": "Verified (`≥80%`) lead card with public social/business links, pain quote, and non-creepy outreach draft",
+      "sourceGate": "AUTO + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "deferred",
+      "entryScreens": [
+        "scr-chat",
+        "scr-web",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 22,
+      "domainId": 3,
+      "chain": "Play Store / App Store 1★–2★ rival review → handle OSINT (SearXNG) → LinkedIn/X match",
+      "expectedResult": "Confidence-scored switcher profile with exact feature grievance + tailored demo offer staged",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "deferred",
+      "entryScreens": [
+        "scr-chat",
+        "scr-web",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 23,
+      "domainId": 3,
+      "chain": "G2 / Trustpilot / Capterra negative review → company domain → IPv4 DNS MX check",
+      "expectedResult": "B2B decision-maker lead with verified MX domain, public `mailto:` contact, and zero Node-A port-25 risk",
+      "sourceGate": "AUTO + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "deferred",
+      "entryScreens": [
+        "scr-chat",
+        "scr-web",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 24,
+      "domainId": 3,
+      "chain": "Reddit / X / Facebook Group \"looking for alternative to X\" (SearXNG) → lead card",
+      "expectedResult": "High-intent buyer thread captured with helpful non-spammy comment/DM draft staged for tap",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "deferred",
+      "entryScreens": [
+        "scr-chat",
+        "scr-web",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 25,
+      "domainId": 3,
+      "chain": "Competitor Meta Ad Library / LinkedIn Ads spy (Steel) → offer teardown → counter-offer brief",
+      "expectedResult": "Visual breakdown of rival's longest-running ads (>30d) + stronger counter-positioning brief",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "deferred",
+      "entryScreens": [
+        "scr-chat",
+        "scr-web",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 26,
+      "domainId": 3,
+      "chain": "Competitor website price/page change (HTTP/Steel diff) → diff summary → owner alert",
+      "expectedResult": "Exact old-vs-new pricing diff highlighted in a report card (silent if unchanged)",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "deferred",
+      "entryScreens": [
+        "scr-chat",
+        "scr-web",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 27,
+      "domainId": 3,
+      "chain": "Approved SHIKARI lead stack → Gmail (Composio) / IG DM (Zernio) → CRM stage update",
+      "expectedResult": "Personalized outreach dispatched under daily cap with `Idempotency-Key`; CRM moved to `Contacted`",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "deferred",
+      "entryScreens": [
+        "scr-chat",
+        "scr-web",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 28,
+      "domainId": 3,
+      "chain": "Local directory / Indiamart / Maps niche scan → dedupe against CRM → enriched sheet",
+      "expectedResult": "Clean deduplicated prospect list in Google Sheets with website, phone/WA link, and rating gap",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "deferred",
+      "entryScreens": [
+        "scr-chat",
+        "scr-web",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 29,
+      "domainId": 3,
+      "chain": "Rival Instagram/LinkedIn post comments (\"Price?\", \"DM\") → Zernio/Steel → warm lead list",
+      "expectedResult": "Active commenters extracted and scored for follow-up without violating platform rate limits",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "deferred",
+      "entryScreens": [
+        "scr-chat",
+        "scr-web",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 30,
+      "domainId": 3,
+      "chain": "Weekly SHIKARI conversion audit (CRM + `siddhi_leads`) → channel attribution brief",
+      "expectedResult": "Exact count of rival signals found → contacted → replied → booked, pruning low-yield rival URLs",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "deferred",
+      "entryScreens": [
+        "scr-chat",
+        "scr-web",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 31,
+      "domainId": 4,
+      "chain": "Raw product/shop photo → FLUX Kontext polish → Zernio `isDraft: true` IG/FB/GBP previews",
+      "expectedResult": "Before/After slider card with authentic product preserved + platform-tailored captions & inline hashtags",
+      "sourceGate": "TAP + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 32,
+      "domainId": 4,
+      "chain": "Approved multi-channel draft → Zernio `PUT /v1/posts/{id}` (`Idempotency-Key`) → receipt",
+      "expectedResult": "Published once per platform (zero duplicates on retry) + live `platformPostUrl` links returned",
+      "sourceGate": "TAP + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 33,
+      "domainId": 4,
+      "chain": "3–4 shop photos + voice note → Sarvam Hinglish VO → 15s 9:16 FFmpeg Motion Reel → Zernio draft",
+      "expectedResult": "Validated 720×1280 MP4 reel streamed to presign URL, local temp unlinked, staged for 1-tap publish",
+      "sourceGate": "TAP + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 34,
+      "domainId": 4,
+      "chain": "Pro campaign brief → 5s Veo 3.1 Lite/Kling AI Hook + 10s real shop body → Zernio Reel/Shorts draft",
+      "expectedResult": "Serialized hybrid hero reel with explicit YouTube `platformSpecificData.title` & IG cover frame",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 35,
+      "domainId": 4,
+      "chain": "Festival/event calendar trigger (7 days prior) → Ideogram 4.5 Low poster → approval stack",
+      "expectedResult": "Brand-colored Hindi/English festival creative with crisp readable typography staged across channels",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 36,
+      "domainId": 4,
+      "chain": "YouTube long video link → transcript → 3 LinkedIn carousels + 5 X threads + 2 Shorts hooks",
+      "expectedResult": "Coordinated multi-format repurposing bundle staged as 1 weekly schedule (`scheduledFor > NOW()+2m`)",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 37,
+      "domainId": 4,
+      "chain": "High-performing organic IG Reel (Zernio analytics >2× avg reach) → auto-repurpose to GBP & LinkedIn",
+      "expectedResult": "Winning creative automatically adapted to secondary channels without re-uploading raw media",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 38,
+      "domainId": 4,
+      "chain": "Blog URL (WordPress/Webflow) → key insights → Pinterest Pin + Threads + Bluesky + X posts",
+      "expectedResult": "Cross-network distribution drafts with UTM tracking links verified live before staging",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 39,
+      "domainId": 4,
+      "chain": "Customer testimonial screenshot (WhatsApp/Drive) → branded quote card → IG Story & LinkedIn draft",
+      "expectedResult": "Clean obsidian/daylight proof graphic with verified customer attribution staged for tap",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 40,
+      "domainId": 4,
+      "chain": "Weekly Zernio cross-platform analytics → top/bottom posts → next week's content brief",
+      "expectedResult": "Single structured brief recommending exact topics/formats to double down on next week",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 41,
+      "domainId": 5,
+      "chain": "Missed shop phone call (Telephony) → 5s WhatsApp callback draft/template → CRM lead",
+      "expectedResult": "Instant polite WhatsApp message (\"Missed your call—need pricing or a slot?\") logged once per call",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-omni",
+        "scr-call",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 42,
+      "domainId": 5,
+      "chain": "Inbound WhatsApp price/service query → playbook lookup → answer + Calendar slots",
+      "expectedResult": "Grounded Hinglish/English response under 3s (zero invented prices) + booking confirmation link",
+      "sourceGate": "TAP + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-omni",
+        "scr-call",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 43,
+      "domainId": 5,
+      "chain": "Instagram comment (\"PRICE\" / \"DETAILS\") → Zernio Comments-to-DM → CRM lead capture",
+      "expectedResult": "Contextual DM sent once per comment ID + user tagged in CRM with source campaign",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-omni",
+        "scr-call",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 44,
+      "domainId": 5,
+      "chain": "Inbound WhatsApp/IG voice note from customer → Sarvam `saaras:v4` STT → intent + draft reply",
+      "expectedResult": "Accurate Hindi/Hinglish transcription + concise owner summary + ready voice/text reply",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-omni",
+        "scr-call",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 45,
+      "domainId": 5,
+      "chain": "Customer photo of visiting card/prescription/order (WhatsApp) → Vision OCR → CRM contact",
+      "expectedResult": "Structured name, phone, company, and requirement saved cleanly (deduped by phone number)",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-omni",
+        "scr-call",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 46,
+      "domainId": 5,
+      "chain": "Booking confirmed (Calendar/POS) → WhatsApp confirmation + 2h reminder + Maps location pin",
+      "expectedResult": "Zero-no-show automated sequence respecting Meta's 24h service window & template rules",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-omni",
+        "scr-call",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 47,
+      "domainId": 5,
+      "chain": "Telegram / Discord / Slack community lead question → unified inbox → tailored response draft",
+      "expectedResult": "Cross-channel inquiry surfaced in one stream with 1-tap reply back to exact thread",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-omni",
+        "scr-call",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 48,
+      "domainId": 5,
+      "chain": "Dormant 30-day customer segment (CRM) → personalized WhatsApp/SMS/RCS win-back batch",
+      "expectedResult": "Segmented non-spammy broadcast (max 2 promos/mo/contact, suppressed opted-out numbers)",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-omni",
+        "scr-call",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 49,
+      "domainId": 5,
+      "chain": "Live AI voice call (`siddhi-voice-call` / Sarvam WSS) → live transcript → instant takeover",
+      "expectedResult": "Real-time scrolling transcript + 1-tap human takeover + structured call outcome saved to CRM",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-omni",
+        "scr-call",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 50,
+      "domainId": 5,
+      "chain": "WhatsApp opt-out reply (\"STOP\" / \"Band karo\") → `siddhi_suppress` → Zernio/WAHA DNC",
+      "expectedResult": "Immediate permanent suppression verified across all future campaign batches",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-omni",
+        "scr-call",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 51,
+      "domainId": 6,
+      "chain": "Website form / Webhook lead → SearXNG company enrichment → HubSpot/Salesforce/CRM upsert",
+      "expectedResult": "Enriched contact (company size, website, city, LinkedIn) upserted idempotently by email/phone",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-tasks",
+        "scr-omni",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 52,
+      "domainId": 6,
+      "chain": "Lead untouched >4 hours (`siddhi_leads` SQL delta) → MUNIM alert → WA + Email nudge",
+      "expectedResult": "Stale-lead alert card with tailored 2-line follow-up staged before lead goes cold",
+      "sourceGate": "TAP + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-tasks",
+        "scr-omni",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 53,
+      "domainId": 6,
+      "chain": "Deal moved to `Proposal Sent` (CRM) → Google Docs/Slides template → PDF + Gmail draft",
+      "expectedResult": "Personalized proposal populated with exact client name/pricing, zero placeholder tags left",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-tasks",
+        "scr-omni",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 54,
+      "domainId": 6,
+      "chain": "Inbound LinkedIn DM (Zernio) → CRM match → warm reply + calendar link draft",
+      "expectedResult": "Conversation synced to CRM timeline + contextual next-step reply staged",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-tasks",
+        "scr-omni",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 55,
+      "domainId": 6,
+      "chain": "Deal marked `Closed-Won` (CRM) → Drive client folder + Slack/WA welcome + onboarding tasks",
+      "expectedResult": "Complete kickoff workspace provisioned once per `deal_id` (zero duplicate folders/tasks)",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-tasks",
+        "scr-omni",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 56,
+      "domainId": 6,
+      "chain": "Deal marked `Closed-Lost` (CRM) → loss-reason capture → 60-day re-engagement schedule",
+      "expectedResult": "Structured loss analytics logged + future polite check-in scheduled automatically",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-tasks",
+        "scr-omni",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 57,
+      "domainId": 6,
+      "chain": "Duplicate CRM contacts detected (same phone/email/domain) → merge preview → clean merge",
+      "expectedResult": "Safe field-by-field merge preview preserving all notes & history before applying",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-tasks",
+        "scr-omni",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 58,
+      "domainId": 6,
+      "chain": "Weekly pipeline hygiene scan (HubSpot/CRM) → missing next-step/close-date deals → fix card",
+      "expectedResult": "Actionable list of stalled deals with 1-tap status updates or break-up email drafts",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-tasks",
+        "scr-omni",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 59,
+      "domainId": 6,
+      "chain": "Lead replies \"Call me tomorrow 4 PM\" (WA/Email) → Calendar reminder + CRM task + WA ping",
+      "expectedResult": "Exact callback slot locked on Calendar with lead brief attached inside event description",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-tasks",
+        "scr-omni",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 60,
+      "domainId": 6,
+      "chain": "Google Sheets offline walk-in/event CSV upload → normalize phones → CRM import + welcome draft",
+      "expectedResult": "Clean E.164 formatted contacts imported without duplicates + tailored post-event greeting staged",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-tasks",
+        "scr-omni",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 61,
+      "domainId": 7,
+      "chain": "Top organic real-photo post + offer voice note → Meta Click-to-WhatsApp Ad draft (Zernio)",
+      "expectedResult": "Complete ad set preview (geo radius, daily budget cap, creative, CTA) staged—₹0 spent until tap",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-zernio",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 62,
+      "domainId": 7,
+      "chain": "Daily Meta Ads + Google Ads spend/ROAS check (Zernio) → anomaly detection → pause draft",
+      "expectedResult": "Flags any ad set exceeding target CPA by >40% with 1-tap `Pause Ad Set` approval card",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-zernio",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 63,
+      "domainId": 7,
+      "chain": "Ad click → WhatsApp enquiry → POS/Stripe paid bill → Meta Conversions API / Google offline conv",
+      "expectedResult": "Closed-loop verified revenue event matched by phone/email hash to train ad algorithms",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-zernio",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 64,
+      "domainId": 7,
+      "chain": "Ad creative CTR drops >30% over 7 days (Zernio Ads) → fatigue alert → 2 fresh visual variants",
+      "expectedResult": "New FLUX Kontext / Ideogram creatives drafted from real assets ready to swap in 1 tap",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-zernio",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 65,
+      "domainId": 7,
+      "chain": "Google Ads search terms report (Zernio) → irrelevant click detector → negative keyword batch",
+      "expectedResult": "List of wasted-spend queries staged for 1-tap negative keyword addition",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-zernio",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 66,
+      "domainId": 7,
+      "chain": "LinkedIn Ads B2B lead gen form fill → CRM upsert → personalized email + LinkedIn connect draft",
+      "expectedResult": "Sub-60s lead capture with enriched company brief and grounded outreach staged",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-zernio",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 67,
+      "domainId": 7,
+      "chain": "Weekly cross-channel Ad Spend (Meta + Google + LinkedIn) vs. Tracked Revenue (CRM/Stripe)",
+      "expectedResult": "Single Monday morning ROI ledger showing exact ₹ spent → enquiries → bookings → cash earned",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-zernio",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 68,
+      "domainId": 7,
+      "chain": "Meta/Google Ad rejected by policy (Zernio webhook) → policy reason parse → compliant rewrite",
+      "expectedResult": "Immediate notification with fixed ad copy/creative addressing exact rejection reason",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-zernio",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 69,
+      "domainId": 7,
+      "chain": "Local rain/heatwave/festival trigger → hyper-local 3 km radius offer campaign bundle",
+      "expectedResult": "Coordinated Meta CTWA ad draft + GBP offer post + WhatsApp broadcast staged together",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-zernio",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 70,
+      "domainId": 7,
+      "chain": "Monthly ad billing receipts (Meta/Google) → Drive `/Accounting/Ads/` → Sheets GST tracker",
+      "expectedResult": "All ad invoices filed and logged with GSTIN/tax totals ready for CA filing",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-zernio",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 71,
+      "domainId": 8,
+      "chain": "Shopify abandoned checkout (>1h) → CRM check → helpful WhatsApp/Email recovery draft",
+      "expectedResult": "Single personalized cart reminder with direct checkout link (skipped if order completed meanwhile)",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-web",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 72,
+      "domainId": 8,
+      "chain": "Shopify COD order placed → instant WhatsApp confirmation + prepaid UPI discount option",
+      "expectedResult": "Reduces RTO by verifying address/intent via 1-tap WhatsApp confirmation",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-web",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 73,
+      "domainId": 8,
+      "chain": "Shopify/WooCommerce low-stock SKU alert → pause linked Meta/Google Ads draft + supplier email",
+      "expectedResult": "Prevents paying ad spend on out-of-stock items + stages restock PO email",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-web",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 74,
+      "domainId": 8,
+      "chain": "New Shopify product added → AI SEO description + 3 real-photo social posts + GBP product",
+      "expectedResult": "Grounded product copy matching exact specs/price + launch bundle staged",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-web",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 75,
+      "domainId": 8,
+      "chain": "Google Search Console (Zernio) impressions-high/CTR-low pages → title/meta rewrite drafts",
+      "expectedResult": "Ranked list of Page-1 quick wins with improved titles/meta descriptions staged for WordPress/Webflow",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-web",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 76,
+      "domainId": 8,
+      "chain": "Local business services + FAQs → Schema/JSON-LD + `llms.txt` GEO micro-site update",
+      "expectedResult": "Updated structured data so Google, ChatGPT, Gemini, and Perplexity cite accurate business facts",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-web",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 77,
+      "domainId": 8,
+      "chain": "Approved weekly blog topic → SEO article + WordPress/Webflow/Shopify blog draft (`isDraft`)",
+      "expectedResult": "Clean formatted blog post with internal links and real images saved as CMS draft for 1-tap publish",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-web",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 78,
+      "domainId": 8,
+      "chain": "GA4 traffic/conversion drop >25% WoW (Zernio) → URL/checkout health probe (Steel) → root-cause alert",
+      "expectedResult": "Verifies whether drop is a broken page/404, tracking tag issue, or channel drop before alerting",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-web",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 79,
+      "domainId": 8,
+      "chain": "Order delivered webhook (Shopify/Shipping) → 3-day check-in → WhatsApp feedback + cross-sell",
+      "expectedResult": "Helpful usage tip + complementary product recommendation (suppressed if support ticket is open)",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-web",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 80,
+      "domainId": 8,
+      "chain": "Website dead-link / SSL / speed audit (Steel/HTTP) → broken assets report → GitHub/Linear issue",
+      "expectedResult": "Actionable bug ticket with exact failing URL, HTTP status, and screenshot evidence",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-web",
+        "scr-chat"
+      ]
+    },
+    {
+      "id": 81,
+      "domainId": 9,
+      "chain": "Stripe / Razorpay payment succeeded → Google Sheets revenue ledger → WhatsApp/Email receipt",
+      "expectedResult": "Single ledger entry (deduped by `payment_id`) + branded GST receipt draft",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 82,
+      "domainId": 9,
+      "chain": "Failed subscription/invoice payment (Stripe) → polite dunning WhatsApp + Email retry link",
+      "expectedResult": "Calm payment-update message staged with exact invoice amount and secure link",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 83,
+      "domainId": 9,
+      "chain": "Unpaid B2B invoice >7 / >15 / >30 days (Sheets/CRM) → escalating reminder draft",
+      "expectedResult": "Polite-to-firm reminder referencing exact invoice number, date, and UPI/bank details",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 84,
+      "domainId": 9,
+      "chain": "Vendor bill PDF arrives in Gmail → Vision/PDF OCR → Drive `/Expenses/FY26-27/` → Sheets row",
+      "expectedResult": "Extracted vendor name, GSTIN, base amount, CGST/SGST/IGST, and due date (deduped by invoice #)",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 85,
+      "domainId": 9,
+      "chain": "Monthly GSTR-1 / GSTR-3B prep (Sales + Expense Sheets) → mismatch check → CA email pack",
+      "expectedResult": "Reconciled CSV/Excel bundle flagging missing GSTINs or tax calculation mismatches staged for CA",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 86,
+      "domainId": 9,
+      "chain": "Refund / dispute webhook (Stripe/Razorpay) → CRM & support ticket lookup → evidence dossier",
+      "expectedResult": "Complete timeline (delivery proof, chat logs, invoice) compiled in 1 brief for rapid response",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 87,
+      "domainId": 9,
+      "chain": "Quote requested on WhatsApp/Email → rate-card lookup → itemized GST quote PDF → send draft",
+      "expectedResult": "Accurate itemized quotation matching live rate card (zero math errors, verified in Node code)",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 88,
+      "domainId": 9,
+      "chain": "Weekly cash-flow pulse (Collections vs. Pending Receivables vs. Fixed Burn) → MUNIM brief",
+      "expectedResult": "Clear 3-number executive summary + top 5 overdue invoices ready for 1-tap nudge",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 89,
+      "domainId": 9,
+      "chain": "Client retainer renewal 15 days out (CRM/Calendar) → value summary report → renewal email",
+      "expectedResult": "Renewal note citing exact leads/posts/ROI delivered during the prior billing cycle",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 90,
+      "domainId": 9,
+      "chain": "Expense anomaly (e.g., API/SaaS/Ad bill >20% above 3-mo average) → instant owner alert",
+      "expectedResult": "Immediate warning card with invoice PDF attached before recurring overcharge compounds",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-chat",
+        "scr-tasks",
+        "scr-zernio"
+      ]
+    },
+    {
+      "id": 91,
+      "domainId": 10,
+      "chain": "Inbound customer support ticket (Freshdesk/Zendesk/Email) → playbook lookup → resolution draft",
+      "expectedResult": "Grounded troubleshooting reply or escalation summary referencing user's account state",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-ops",
+        "scr-map",
+        "scr-tasks",
+        "scr-chat",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 92,
+      "domainId": 10,
+      "chain": "Bug report in Slack / MS Teams / WhatsApp → repro steps + screenshot → Linear/GitHub issue",
+      "expectedResult": "Deduplicated structured ticket with priority, component tag, and reporter context",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-ops",
+        "scr-map",
+        "scr-tasks",
+        "scr-chat",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 93,
+      "domainId": 10,
+      "chain": "GitHub PR opened / CI failed → diff & log digest (`context-relay`) → Slack/Thread summary",
+      "expectedResult": "Concise root-cause summary + fix suggestion without flooding context with 5,000 log lines",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-ops",
+        "scr-map",
+        "scr-tasks",
+        "scr-chat",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 94,
+      "domainId": 10,
+      "chain": "Legacy portal without API (Justdial/Practo/Govt/ERP) → Steel/Glassbox playbook → OTP handoff",
+      "expectedResult": "Navigates portal safely via Redis mutex, pauses cleanly in 3-stage live viewport for owner OTP",
+      "sourceGate": "TAP + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-ops",
+        "scr-map",
+        "scr-tasks",
+        "scr-chat",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 95,
+      "domainId": 10,
+      "chain": "OAuth token expired (`account.disconnected` / 401) → pause run → inline `connectUnified` card",
+      "expectedResult": "Zero silent crashes; 1-tap reconnect inside chat automatically resumes paused trajectory",
+      "sourceGate": "TAP + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-ops",
+        "scr-map",
+        "scr-tasks",
+        "scr-chat",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 96,
+      "domainId": 10,
+      "chain": "Daily fleet health check (`governor.js`: RAM floor `≥1.1 GB`, disk `<82%`, OmniRoute breakers)",
+      "expectedResult": "Silent when healthy; instant diagnostic card + safe cleanup option if RAM/disk/container degrades",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-ops",
+        "scr-map",
+        "scr-tasks",
+        "scr-chat",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 97,
+      "domainId": 10,
+      "chain": "Mid-run owner voice/text tweak (`POST /api/staged/:id/tweak`) → inline diff → `siddhi_learning_log`",
+      "expectedResult": "Mutates draft in place with 3s `#F59E0B` amber glow + saves 1-line preference rule permanently",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-ops",
+        "scr-map",
+        "scr-tasks",
+        "scr-chat",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 98,
+      "domainId": 10,
+      "chain": "Untrusted scraped page contains hidden prompt injection → XML fence + Composio Firewall → block",
+      "expectedResult": "Malicious instruction neutralized; W12 shield toast alerts owner; zero unauthorized tool calls",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-ops",
+        "scr-map",
+        "scr-tasks",
+        "scr-chat",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 99,
+      "domainId": 10,
+      "chain": "Nightly backup (`pg_dump` + Restic → Cloudflare R2) → `pg_restore --list` integrity check",
+      "expectedResult": "Verified restorable archive off-VPS + automatic pruning of dumps >7 days (alerts only on fail)",
+      "sourceGate": "AUTO + IDEM",
+      "top15": false,
+      "verification": "not_verified",
+      "scope": "planned",
+      "entryScreens": [
+        "scr-ops",
+        "scr-map",
+        "scr-tasks",
+        "scr-chat",
+        "scr-desk"
+      ]
+    },
+    {
+      "id": 100,
+      "domainId": 10,
+      "chain": "One-sentence multi-employee campaign command → KALKI Parallel DAG (`PRACHAR` + `SHIKARI` + `VAANI`)",
+      "expectedResult": "3 parallel child trajectories execute with shared `campaign_brief` → 1 coordinated Approval Card",
+      "sourceGate": "TAP + IDEM",
+      "top15": true,
+      "verification": "not_verified",
+      "scope": "deferred",
+      "entryScreens": [
+        "scr-ops",
+        "scr-map",
+        "scr-tasks",
+        "scr-chat",
+        "scr-desk"
+      ]
+    }
+  ]
+}

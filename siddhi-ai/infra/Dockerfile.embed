@@ -1,0 +1,10 @@
+# infra/Dockerfile.embed — Debian slim + fastembed (ONNX, no glibc trap like musl)
+FROM python:3.12-slim
+ENV FASTEMBED_CACHE_PATH=/root/.fastembed
+RUN pip install --no-cache-dir fastembed==0.7.3
+# Pre-download model at build time so startup is instant and offline-safe
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5')"
+COPY embed_server.py /app/embed_server.py
+WORKDIR /app
+EXPOSE 8081
+CMD ["python", "/app/embed_server.py"]

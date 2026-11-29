@@ -23,6 +23,15 @@ const QUICK_CACHE: Array<{ match: RegExp; response: any }> = [
     },
   },
   {
+    match: /\bwho are you\b|your name|aapka naam|tum kaun|कौन हो|about you|what is kalki|kalki क्यो/i,
+    response: {
+      speech: 'मैं सिद्धि हूँ — Kalki Intelligence, इंदौर की AI कंसलटेंट। 35+ सर्विसेज, ₹299 से शुरू, 24 घंटे में लिखित स्कोप।',
+      chips: ['सर्विसेज बताएं', 'कीमत जानें', '📱 नंबर दें'],
+      detected_track: null,
+      lead: { service_needed: null, phone: null, ready_for_quote: false },
+    },
+  },
+  {
     match: /service|servic|क्या करत|what do you|offer/i,
     response: {
       speech: 'हम 35+ सर्विसेज देते हैं — AI बॉट्स, वेबसाइट, SEO, ऐप डेवलपमेंट। आप किस फील्ड में हैं?',
@@ -67,6 +76,42 @@ const QUICK_CACHE: Array<{ match: RegExp; response: any }> = [
       lead: { service_needed: null, phone: null, ready_for_quote: false },
     },
   },
+  {
+    match: /restaurant|food|cafe|रेस्टोरेंट|खाना|कैफे/i,
+    response: {
+      speech: 'बहुत बढ़िया! रेस्टोरेंट के लिए हम AI ऑर्डर बॉट, ऑनलाइन_menu, और SEO देते हैं। आप क्या चाहते हैं?',
+      chips: ['AI बॉट', 'ऑनलाइन ऑर्डर', 'SEO'],
+      detected_track: 'AI',
+      lead: { service_needed: 'restaurant', phone: null, ready_for_quote: false },
+    },
+  },
+  {
+    match: /shop|store|retail|दुकान|स्टोर|रिटेल/i,
+    response: {
+      speech: 'शानदार! हम ई-कॉमर्स वेबसाइट, इन्वेंटरी ऑटोमेशन, और WhatsApp ऑर्डर सिस्टम बनाते हैं। बताइए क्या चाहिए?',
+      chips: ['ई-कॉमर्स', 'WhatsApp ऑर्डर', 'इन्वेंटरी'],
+      detected_track: 'Build',
+      lead: { service_needed: 'retail', phone: null, ready_for_quote: false },
+    },
+  },
+  {
+    match: /doctor|clinic|health|hospital|डॉक्टर|क्लिनिक|अस्पताल|स्वास्थ्य/i,
+    response: {
+      speech: 'हेल्थकेयर के लिए हम AI अपॉइंटमेंट बॉट, पेशेंट मैनेजमेंट, और वेबसाइट देते हैं। आप क्या चाहते हैं?',
+      chips: ['अपॉइंटमेंट बॉट', 'पेशेंट सिस्टम', 'वेबसाइट'],
+      detected_track: 'AI',
+      lead: { service_needed: 'healthcare', phone: null, ready_for_quote: false },
+    },
+  },
+  {
+    match: /real.?estate|property|builder|प्रॉपर्टी|बिल्डर|रियल/i,
+    response: {
+      speech: 'प्रॉपर्टी बिजनेस के लिए हम लीड कैप्चर वेबसाइट, AI चैटबॉट, और CRM देते हैं। बताइए क्या चाहिए?',
+      chips: ['लीड वेबसाइट', 'AI चैटबॉट', 'CRM'],
+      detected_track: 'Growth',
+      lead: { service_needed: 'real_estate', phone: null, ready_for_quote: false },
+    },
+  },
 ];
 
 export async function POST(req: NextRequest) {
@@ -85,21 +130,26 @@ export async function POST(req: NextRequest) {
     const apiKey = process.env.AGNES_AI_API_KEY;
 
     if (!apiKey) {
+      // No key means no real answers. Say so in the payload so the page can show it instead of
+      // dressing up a static pitch as a reply.
+      const who = context?.userName?.trim() ? `${context.userName.trim()} जी, ` : '';
       return NextResponse.json({
-        speech: `${context?.userName || ''} जी, हम 35+ सर्विसेज में AI बॉट्स, वेबसाइट और ऑटोमेशन देते हैं। WhatsApp नंबर दीजिए!`,
+        speech: `${who}हम 35+ सर्विसेज में AI बॉट्स, वेबसाइट और ऑटोमेशन देते हैं। WhatsApp नंबर दीजिए!`,
         chips: ['📱 नंबर दें', 'सर्विसेज बताइए'],
         detected_track: null,
         lead: { service_needed: null, phone: null, ready_for_quote: false },
+        degraded: true,
+        reason: 'AGNES_AI_API_KEY is not set on this deployment',
       });
     }
 
     const agnesMessages = [
       { role: 'system', content: SYSTEM_PROMPT },
-      ...messages.slice(-2),
+      ...messages.slice(-8),
     ];
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2000);
+    const timeout = setTimeout(() => controller.abort(), 6000);
 
     try {
       const response = await fetch(AGNES_API, {
@@ -111,9 +161,10 @@ export async function POST(req: NextRequest) {
         body: JSON.stringify({
           model: AGNES_MODEL,
           messages: agnesMessages,
-          temperature: 0.6,
-          max_tokens: 80,
+          temperature: 0.5,
+          max_tokens: 60,
           stream: false,
+          top_p: 0.9,
         }),
         signal: controller.signal,
       });
@@ -155,6 +206,8 @@ export async function POST(req: NextRequest) {
       chips: ['📱 नंबर दें', 'बाद में बात करें'],
       detected_track: null,
       lead: { service_needed: null, phone: null, ready_for_quote: false },
+      degraded: true,
+      reason: err?.name === 'AbortError' ? 'model timed out' : err?.message || 'model unavailable',
     });
   }
 }

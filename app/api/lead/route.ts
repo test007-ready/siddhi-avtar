@@ -35,13 +35,30 @@ export async function POST(req: NextRequest) {
 
     const supabase = getSupabase();
 
+    // A lead that was never written is a lost customer, not a success. Log the full record so the
+    // number stays recoverable from host logs, then tell the truth to the caller.
+    console.log(
+      '[LeadAttempt]',
+      JSON.stringify({
+        persisted: Boolean(supabase),
+        phone: cleanPhone,
+        name: name || 'Indian Founder',
+        businessName: businessName || 'Not Specified',
+        industry: industry || 'General Inquiry',
+        serviceInterest: serviceInterest || null,
+      }),
+    );
+
     if (!supabase) {
-      console.warn('[Lead] Supabase not configured — returning local ack');
-      return NextResponse.json({
-        success: true,
-        leadId: 'local-' + Date.now(),
-        warning: 'Database not configured — lead not persisted',
-      });
+      console.warn('[Lead] Supabase not configured — lead NOT persisted');
+      return NextResponse.json(
+        {
+          success: false,
+          persisted: false,
+          error: 'Lead storage is not configured on this deployment.',
+        },
+        { status: 503 },
+      );
     }
 
     const { data, error } = await supabase

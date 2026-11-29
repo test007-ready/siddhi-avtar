@@ -7,6 +7,7 @@ import SpeechBubble from '@/components/ui/SpeechBubble';
 import VoiceIndicator from '@/components/ui/VoiceIndicator';
 import type { ConversationPhase } from '@/hooks/useConversationOrchestrator';
 import type { AvatarState } from '@/lib/avatar/avatarStateMachine';
+import type { MicPermissionState, MicActivityState } from '@/hooks/useAlwaysOnMic';
 
 interface ConversationContainerProps {
   phase: ConversationPhase;
@@ -21,6 +22,8 @@ interface ConversationContainerProps {
   onClipComplete: () => void;
   interimTranscript: string;
   micError?: string | null;
+  permissionState?: MicPermissionState;
+  activityState?: MicActivityState;
 }
 
 export default function ConversationContainer({
@@ -36,6 +39,8 @@ export default function ConversationContainer({
   onClipComplete,
   interimTranscript,
   micError,
+  permissionState = 'prompt',
+  activityState = 'idle',
 }: ConversationContainerProps) {
   const isStarted = phase !== 'INIT';
 
@@ -66,6 +71,7 @@ export default function ConversationContainer({
         <HologramPortal
           avatarState={avatarState}
           onClipComplete={onClipComplete}
+          isSpeaking={isSpeaking}
           className="w-[240px] h-[340px] sm:w-[300px] sm:h-[420px]"
         />
 

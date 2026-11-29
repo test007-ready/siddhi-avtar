@@ -1,0 +1,17 @@
+# infra/Dockerfile.glassbox — 100% permissive OSS (MIT/GPLv2/Apache-2.0), zero Kasm EULA
+# Debian Xvfb + Openbox + x11vnc + noVNC + Firefox ESR + SIDDHI control plane (hands & eyes)
+FROM debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    xvfb openbox x11vnc novnc websockify supervisor ca-certificates curl wget firefox-esr \
+    xdotool scrot xclip x11-utils python3-minimal \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /var/log/supervisor /root/.vnc /opt/siddhi
+COPY supervisord.conf /etc/supervisor/supervisord.conf
+COPY glassbox_control.py /opt/siddhi/glassbox_control.py
+RUN chmod +x /opt/siddhi/glassbox_control.py
+
+EXPOSE 6901 6902
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/supervisord.conf"]

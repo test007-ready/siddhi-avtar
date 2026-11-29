@@ -1,0 +1,114 @@
+{
+  "name": "SIDDHI · MCP Server — Ashta-Siddhi Tools",
+  "nodes": [
+    {
+      "id": "n-mcp-trigger",
+      "name": "SIDDHI MCP Server",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [0, 300],
+      "parameters": {
+        "path": "siddhi-mcp",
+        "authentication": "none",
+        "includeUserInOutput": false,
+        "instructions": "Ashta-Siddhi MCP server for KALKI INTELLIGENCE. Read-only operational tools for the SIDDHI sovereign OS: fleet pulse, employee roster, per-employee assignment boards, KALKI knowledge search (Prana-RAG), IST clock, calculator. Never performs send, publish, delete or payment actions."
+      }
+    },
+    {
+      "id": "n-pulse",
+      "name": "get_fleet_pulse",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [300, -400],
+      "parameters": {
+        "toolDescription": "Current SIDDHI fleet health: which nodes are up, n8n reachability, API version. Takes no arguments.",
+        "method": "GET",
+        "url": "http://siddhi-api:3100/api/pulse",
+        "authentication": "none",
+        "responseType": "json"
+      }
+    },
+    {
+      "id": "n-employees",
+      "name": "list_employees",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [300, -160],
+      "parameters": {
+        "toolDescription": "Roster of every SIDDHI employee (name, role, approval lane, built-in vs hired). Takes no arguments.",
+        "method": "GET",
+        "url": "http://siddhi-api:3100/api/employees",
+        "authentication": "none",
+        "responseType": "json"
+      }
+    },
+    {
+      "id": "n-assignments",
+      "name": "list_assignments",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [300, 80],
+      "parameters": {
+        "toolDescription": "Open work board for one employee. Argument: employee = the employee slug (e.g. samyama, kalki, anima, garima, laghima, prapti, prakamya, ishitva, mahima, vashitva, or a hired slug).",
+        "method": "GET",
+        "url": "=http://siddhi-api:3100/api/assignments?employee={{ $fromAI('employee', 'Employee slug', 'string') }}",
+        "authentication": "none",
+        "responseType": "json"
+      }
+    },
+    {
+      "id": "n-rag",
+      "name": "search_kalki_knowledge",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [300, 320],
+      "parameters": {
+        "toolDescription": "Search the KALKI Intelligence / Ashta-Siddhi knowledge base (Prana-RAG over Postgres tsvector). Argument: query = natural-language search question.",
+        "method": "POST",
+        "url": "http://siddhi-api:3100/api/rag/query",
+        "authentication": "none",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"tenant_id\":\"00000000-0000-0000-0000-000000000001\",\"query\":{{ JSON.stringify($fromAI('query', 'Search query for the KALKI knowledge base', 'string')) }}}",
+        "responseType": "json"
+      }
+    },
+    {
+      "id": "n-time",
+      "name": "current_time_ist",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [300, 560],
+      "parameters": {
+        "name": "current_time_ist",
+        "description": "Current date and time in Asia/Kolkata (IST). Takes no arguments.",
+        "language": "javaScript",
+        "jsCode": "return new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'full', timeStyle: 'long' });",
+        "specifyInputSchema": false
+      }
+    },
+    {
+      "id": "n-calc",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [300, 800],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "SIDDHI MCP Server": {
+      "ai_tool": [
+        [{ "node": "get_fleet_pulse", "type": "ai_tool", "index": 0 }],
+        [{ "node": "list_employees", "type": "ai_tool", "index": 0 }],
+        [{ "node": "list_assignments", "type": "ai_tool", "index": 0 }],
+        [{ "node": "search_kalki_knowledge", "type": "ai_tool", "index": 0 }],
+        [{ "node": "current_time_ist", "type": "ai_tool", "index": 0 }],
+        [{ "node": "Calculator", "type": "ai_tool", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "tags": []
+}

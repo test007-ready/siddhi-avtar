@@ -2,16 +2,19 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import type { AvatarState } from '@/lib/avatar/avatarStateMachine';
+import { CLIPS } from '@/lib/avatar/decisionEngine';
 
 interface HologramPortalProps {
   avatarState: AvatarState;
   onClipComplete?: () => void;
+  isSpeaking?: boolean;
   className?: string;
 }
 
 export default function HologramPortal({
   avatarState,
   onClipComplete,
+  isSpeaking = false,
   className = '',
 }: HologramPortalProps) {
   const vidA = useRef<HTMLVideoElement>(null);
@@ -20,7 +23,27 @@ export default function HologramPortal({
   const [isReady, setIsReady] = useState(false);
   const currentClipRef = useRef<string>('');
   const onClipCompleteRef = useRef(onClipComplete);
+  const isSpeakingRef = useRef(isSpeaking);
   onClipCompleteRef.current = onClipComplete;
+  isSpeakingRef.current = isSpeaking;
+
+  // Warm the browser cache for every avatar clip once, so later transitions
+  // are instant and never show a buffering spinner mid-conversation.
+  useEffect(() => {
+    const urls = Array.from(new Set(Object.values(CLIPS)));
+    const nodes: HTMLLinkElement[] = [];
+    urls.forEach((url) => {
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.as = 'video';
+      link.href = url;
+      document.head.appendChild(link);
+      nodes.push(link);
+    });
+    return () => {
+      nodes.forEach((n) => n.remove());
+    };
+  }, []);
 
   const getActivePlayer = useCallback(
     () => (activeBuffer === 'A' ? vidA.current : vidB.current),
@@ -65,9 +88,18 @@ export default function HologramPortal({
     nextPlayer.oncanplay = canPlay;
 
     nextPlayer.onended = () => {
-      if (mode === 'once' && onClipCompleteRef.current) {
-        onClipCompleteRef.current();
+      if (mode !== 'once') return;
+      // If the avatar is still talking (TTS longer than the clip), keep this
+      // clip looping so the mouth stays in sync instead of snapping to idle.
+      if (isSpeakingRef.current) {
+        try {
+          nextPlayer.loop = true;
+          nextPlayer.currentTime = 0;
+          nextPlayer.play().catch(() => {});
+        } catch {}
+        return;
       }
+      if (onClipCompleteRef.current) onClipCompleteRef.current();
     };
 
     return () => {

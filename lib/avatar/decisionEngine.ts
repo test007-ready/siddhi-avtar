@@ -108,18 +108,18 @@ const FUNNEL_PATTERNS: Array<{
     spokenText: 'कोई बात नहीं! जब आप तैयार हों, हम यहीं हैं।',
   },
   {
+    regex: /\d{10}|whatsapp|number|phone|mob|call|नंबर|फोन|मोबाइल/i,
+    clipKey: 'POINT',
+    weight: 90,
+    emotion: 'confident',
+    spokenText: 'बिल्कुल! अपना 10 अंकों का WhatsApp नंबर दीजिए, हमारी टीम 24 घंटे में पूरा फिक्स्ड-प्राइस कोटेशन भेजेगी!',
+  },
+  {
     regex: /kya|what|how|kaise|क्या|कैसे|बताओ|tell|explain|samjha/i,
     clipKey: 'VISION',
     weight: 60,
     emotion: 'confident',
     spokenText: 'हम 35 से ज़्यादा सर्विसेज देते हैं — AI बॉट्स, वेबसाइट, SEO, ऐप डेवलपमेंट, और ऑटोमेशन। बताइए आपके बिजनेस को क्या चाहिए?',
-  },
-  {
-    regex: /\d{10}|whatsapp|number|phone|mob|call|नंबर|फोन|मोबाइल/i,
-    clipKey: 'POINT',
-    weight: 90,
-    emotion: 'warm',
-    spokenText: 'बिल्कुल! अपना 10 अंकों का WhatsApp नंबर दीजिए, हमारी टीम 24 घंटे में पूरा फिक्स्ड-प्राइस कोटेशन भेजेगी!',
   },
 ];
 
@@ -159,15 +159,6 @@ export function evaluateDecisionSync(
     }
   }
 
-  if (input.length < 2) {
-    candidates.push({
-      clipKey: 'CLARIFY',
-      weight: 50,
-      emotion: 'neutral',
-      spokenText: 'माफ़ कीजिए, क्या आप दोबारा बता सकते हैं?',
-    });
-  }
-
   if (candidates.length > 0) {
     candidates.sort((a, b) => b.weight - a.weight);
     const winner = candidates[0];
@@ -177,6 +168,22 @@ export function evaluateDecisionSync(
       nextStep: currentStep,
       spokenText: winner.spokenText,
       emotion: winner.emotion,
+    };
+  }
+
+  // Step 0: Initial greeting — always return GREET (even for empty input)
+  if (currentStep === 0) {
+    return getFunnelDecision(currentStep, userName, context);
+  }
+
+  // Other steps: CLARIFY only for very short input (< 2 chars)
+  if (input.length < 2) {
+    return {
+      clipKey: 'CLARIFY',
+      videoUrl: CLIPS.CLARIFY,
+      nextStep: currentStep,
+      spokenText: 'माफ़ कीजिए, क्या आप दोबारा बता सकते हैं?',
+      emotion: 'neutral',
     };
   }
 
@@ -285,6 +292,44 @@ export function getNudgeDecision(currentStep: number): DecisionResult {
     nextStep: currentStep,
     spokenText: 'कुछ पूछना चाहते हैं? बस बोलिए या टाइप कीजिए!',
     emotion: 'warm',
+  };
+}
+
+// Success/thanks (step 4 funnel line) as a standalone decision so the spoken
+// text always matches the THANKS clip — never the empty-input CLARIFY fallback.
+export function getSuccessDecision(userName?: string): DecisionResult {
+  const d = getFunnelDecision(4, userName);
+  return { ...d, clipKey: 'THANKS', videoUrl: CLIPS.THANKS, emotion: 'warm' };
+}
+
+export function getFarewellDecision(userName?: string): DecisionResult {
+  const name = userName ? ' ' + userName + ' जी' : '';
+  return {
+    clipKey: 'EXIT',
+    videoUrl: CLIPS.EXIT,
+    nextStep: 5,
+    spokenText: `धन्यवाद${name}! आपका दिन शुभ हो। जब भी ज़रूरत हो, कल्कि इंटेलिजेंस को याद कीजिएगा। नमस्ते!`,
+    emotion: 'warm',
+  };
+}
+
+export function getNameClarifyDecision(): DecisionResult {
+  return {
+    clipKey: 'CLARIFY',
+    videoUrl: CLIPS.CLARIFY,
+    nextStep: 0,
+    spokenText: 'माफ़ कीजिए, क्या आप अपना नाम दोबारा बता सकते हैं?',
+    emotion: 'neutral',
+  };
+}
+
+export function getPhoneClarifyDecision(currentStep: number): DecisionResult {
+  return {
+    clipKey: 'CLARIFY',
+    videoUrl: CLIPS.CLARIFY,
+    nextStep: currentStep,
+    spokenText: 'कृपया सही 10 अंकों का WhatsApp नंबर बोलिए।',
+    emotion: 'neutral',
   };
 }
 

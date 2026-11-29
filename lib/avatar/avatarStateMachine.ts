@@ -36,14 +36,13 @@ const PREFETCH_MAP: Record<ClipKey, ClipKey> = {
 };
 
 const EMOTION_TO_SPEAK_CLIP: Record<string, ClipKey> = {
-  confident: 'FIRM',
-  visionary: 'VISION',
-  excited: 'VISION',
+  confident: 'POINT',
+  excited: 'CHEER',
   empathetic: 'EMPATHY',
-  warm: 'EMPATHY',
-  reassuring: 'FIRM',
-  urgent: 'VISION',
-  neutral: 'VISION',
+  warm: 'GREET',
+  reassuring: 'EMPATHY',
+  urgent: 'POINT',
+  neutral: 'IDLE',
 };
 
 export function createInitialState(): AvatarState {

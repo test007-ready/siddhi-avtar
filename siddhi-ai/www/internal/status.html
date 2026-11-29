@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Siddhi · Fleet — founder only</title><style>
+:root{--bg:#050810;--panel:#0d1120;--panel2:#11162b;--ink:#e8ecf4;--dim:#8b93a7;--line:rgba(255,255,255,.09);--ok:#00e0a0;--warn:#ffcf5c;--bad:#ff6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif;max-width:1080px;margin:5vh auto;padding:0 18px}
+h1{font-size:1.5rem;letter-spacing:-.02em;margin-bottom:.2rem}.sub{color:var(--dim);margin-bottom:1rem;font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.9rem}
+.node h3{font-size:.95rem;display:flex;align-items:center;gap:.5rem}.dot{width:10px;height:10px;border-radius:50%;background:#666}.dot.ok{background:var(--ok);box-shadow:0 0 10px rgba(0,224,160,.6)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+.node p{color:var(--dim);font-size:.8rem;margin:.4rem 0 .6rem}
+.kv{display:flex;justify-content:space-between;font-size:.78rem;color:#cfd6ec;border-top:1px solid var(--line);padding:.3rem 0}
+button{background:#1a2138;border:1px solid var(--line);border-radius:9px;padding:.4rem .7rem;color:#dfe4f2;cursor:pointer;font:inherit;font-size:.8rem}
+button:hover{border-color:var(--warn);color:#fff}
+.bar{height:8px;background:#131a35;border-radius:99px;overflow:hidden;margin-top:.3rem}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7c6cff,#00e0c6)}
+.foot{color:var(--dim);font-size:.75rem;margin-top:1.2rem}
+</style></head><body>
+<h1>SIDDHI · Fleet Health</h1><p class="sub">As reported by <code>siddhi-watch</code> every 2 minutes · IPs not exposed · this page is behind your auth.</p>
+<div class="grid" id="nodes"><div class="node">Loading…</div></div>
+<div class="node" style="margin-top:12px"><h3>Host</h3><div class="kv"><span>Free memory</span><b id="freeMem">—</b></div><div class="kv"><span>Disk used</span><b id="diskPct">—</b></div><div class="bar"><i id="diskBar" style="width:0%"></i></div><p id="checkedAt" class="sub" style="margin:.5rem 0 0">—</p></div>
+<p class="foot">Restart policy: ≤3 restarts/hour per node · >3 → freeze + alert. WhatsApp &amp; postgres never auto-reboot during restore windows. Lead-engine (<code>le-*</code>) is observed, never restarted by Siddhi.</p>
+<script>
+async function load(){
+  const r = await fetch('/internal/status.json', {credentials:'same-origin'});
+  const d = await r.json();
+  const cls = s => s==='running'?'ok':(s==='absent'?'warn':'bad');
+  document.getElementById('nodes').innerHTML = (d.nodes||[]).map(n => `<div class="node"><h3><span class="dot ${cls(n.state)}"></span>${n.name}</h3><p>${n.state}${n.health&&n.health!=='none'?' · health '+n.health:''} · restarts ${n.restarts}</p><div class="kv"><span>Memory</span><b>${n.mem_mb} MB</b></div><button onclick="restartNode('${n.name}')">Request restart</button></div>`).join('') || '<div class="node">No nodes reported yet — watchdog first run pending.</div>';
+  document.getElementById('freeMem').textContent = (d.host&&d.host.free_mb||'—') + ' MB';
+  document.getElementById('diskPct').textContent = (d.host&&d.host.disk_pct||'—') + ' %';
+  document.getElementById('diskBar').style.width = Math.min(100,(d.host&&d.host.disk_pct)||0) + '%';
+  document.getElementById('checkedAt').textContent = d.checked_at ? 'Checked ' + d.checked_at : 'not run yet';
+}
+async function restartNode(n){ if(!confirm('Queue restart of '+n+'? Watchdog picks it up within 2 minutes.')) return; const r = await fetch('/internal/request_restart', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'node='+encodeURIComponent(n)}); alert(r.ok ? 'Queued — watchdog will act within 2 min.' : 'Rejected (allowlist or auth).'); load(); }
+load(); setInterval(load, 15000);
+</script></body></html>

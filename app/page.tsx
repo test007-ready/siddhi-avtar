@@ -3,8 +3,8 @@
 import React, { useEffect, useCallback, useRef, useState } from 'react';
 import AmbientBackground from '@/components/ui/AmbientBackground';
 import ConversationContainer from '@/components/avatar/ConversationContainer';
-import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
-import { useBrowserTTS } from '@/hooks/useBrowserTTS';
+import { useAlwaysOnMic } from '@/hooks/useAlwaysOnMic';
+import { useIndicTTS } from '@/hooks/useIndicTTS';
 import { useConversationOrchestrator } from '@/hooks/useConversationOrchestrator';
 
 export default function SiddhiLandingPage() {
@@ -18,16 +18,17 @@ export default function SiddhiLandingPage() {
   } = useConversationOrchestrator();
 
   const {
+    permissionState,
+    activityState,
     isListening,
     transcript,
     interimTranscript,
-    startListening,
-    pauseListening,
-    resumeListening,
-    resetTranscript,
+    startSession,
+    stopSession,
+    setTtsPlaying,
     isSupported: isSpeechSupported,
-    hasInterim,
-  } = useSpeechRecognition();
+    hasSpeech,
+  } = useAlwaysOnMic();
 
   const [micError, setMicError] = useState<string | null>(null);
   const prevSpokenText = useRef<string | undefined>(undefined);
@@ -36,79 +37,46 @@ export default function SiddhiLandingPage() {
   const bargeInCooldown = useRef(false);
   const inputQueue = useRef<string[]>([]);
   const isProcessingQueue = useRef(false);
-  const ttsUnlocked = useRef(false);
 
   const onTTSStart = useCallback(() => {
     isTTSActive.current = true;
-  }, []);
+    setTtsPlaying(true);
+  }, [setTtsPlaying]);
 
   const onTTSEnd = useCallback(() => {
     isTTSActive.current = false;
+    setTtsPlaying(false);
     handleClipComplete();
-  }, [handleClipComplete]);
+  }, [handleClipComplete, setTtsPlaying]);
 
-  const { speak, stop: stopTTS, isSpeaking } = useBrowserTTS(onTTSStart, onTTSEnd);
+  const { speak, stop: stopTTS, warmUp, isSpeaking } = useIndicTTS(onTTSStart, onTTSEnd);
 
-  // Unlock TTS immediately on mount
   useEffect(() => {
-    const unlockTTS = () => {
-      if (ttsUnlocked.current) return;
-      ttsUnlocked.current = true;
-      
-      if (window.speechSynthesis) {
-        window.speechSynthesis.getVoices();
-        const warmup = new SpeechSynthesisUtterance('');
-        warmup.volume = 0;
-        window.speechSynthesis.speak(warmup);
-        console.log('[TTS] Unlocked');
-      }
-    };
-
-    // Try to unlock immediately
-    unlockTTS();
-    
-    // Also unlock on first interaction
-    document.addEventListener('click', unlockTTS, { once: true });
-    document.addEventListener('touchstart', unlockTTS, { once: true });
-    
-    return () => {
-      document.removeEventListener('click', unlockTTS);
-      document.removeEventListener('touchstart', unlockTTS);
-    };
-  }, []);
-
-  // Barge-in: cancel TTS when user starts speaking
-  useEffect(() => {
-    if (hasInterim && isTTSActive.current && !bargeInCooldown.current) {
-      console.log('[Barge-in] User interrupted TTS');
+    if (hasSpeech && isTTSActive.current && !bargeInCooldown.current) {
       bargeInCooldown.current = true;
       stopTTS();
-      pauseListening();
+      isTTSActive.current = false;
+      setTtsPlaying(false);
       setTimeout(() => {
-        resumeListening();
         bargeInCooldown.current = false;
       }, 200);
     }
-  }, [hasInterim, stopTTS, pauseListening, resumeListening]);
+  }, [hasSpeech, stopTTS, setTtsPlaying]);
 
-  // Realtime avatar reaction: user starts speaking → LISTENING
   useEffect(() => {
-    if (hasInterim && !isTTSActive.current) {
+    if (hasSpeech && !isTTSActive.current) {
       handleUserStartSpeaking();
     }
-  }, [hasInterim, handleUserStartSpeaking]);
+  }, [hasSpeech, handleUserStartSpeaking]);
 
-  // Queue-based input processing
   const processQueue = useCallback(async () => {
     if (isProcessingQueue.current) return;
     if (inputQueue.current.length === 0) return;
 
     isProcessingQueue.current = true;
-    console.log('[Queue] Processing', inputQueue.current.length, 'items');
     
     while (inputQueue.current.length > 0) {
       const input = inputQueue.current.shift()!;
-      console.log('[Queue] Processing input:', input);
       await processUserInput(input);
       
       if (inputQueue.current.length > 0) {
@@ -118,47 +86,56 @@ export default function SiddhiLandingPage() {
     isProcessingQueue.current = false;
   }, [processUserInput]);
 
-  // Final transcript arrived → queue for processing
   useEffect(() => {
     if (transcript) {
-      console.log('[STT] Final transcript:', transcript);
       handleUserStopSpeaking();
       inputQueue.current.push(transcript);
-      resetTranscript();
       processQueue();
     }
-  }, [transcript, resetTranscript, handleUserStopSpeaking, processQueue]);
+  }, [transcript, handleUserStopSpeaking, processQueue]);
 
-  // Avatar speaks when decision changes
   useEffect(() => {
     const decision = state.lastDecision;
 
     if (decision.spokenText && decision.spokenText !== prevSpokenText.current) {
-      console.log('[TTS] Speaking:', decision.spokenText.substring(0, 50));
       prevSpokenText.current = decision.spokenText;
       stopTTS();
       speak(decision.spokenText);
     }
   }, [state.lastDecision.spokenText, speak, stopTTS]);
 
-  // Start conversation — immediate mic start with error handling
   const handleStart = useCallback(async () => {
-    console.log('[Start] Beginning conversation');
     conversationStarted.current = true;
     setMicError(null);
-    
-    // Start conversation immediately
+
+    warmUp();
     startConversation();
-    
-    // Start mic immediately (no delay)
+
     try {
-      console.log('[Mic] Requesting permission...');
-      startListening();
-    } catch (err) {
-      console.error('[Mic] Error:', err);
+      await startSession();
+    } catch {
       setMicError('Microphone access denied. Please allow mic permission.');
     }
-  }, [startConversation, startListening]);
+  }, [startConversation, startSession, warmUp]);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'development') {
+      (window as any).__testInput = (text: string) => {
+        inputQueue.current.push(text);
+        processQueue();
+      };
+      (window as any).__getState = () => ({
+        phase: state.phase,
+        step: state.step,
+        userName: state.userName,
+        isProcessing: state.isProcessing,
+        clip: state.avatarState.currentClip,
+        queueLen: inputQueue.current.length,
+        queueBusy: isProcessingQueue.current,
+        display: state.displayText.slice(0, 40),
+      });
+    }
+  }, [processQueue, state]);
 
   return (
     <main className="relative min-h-[100dvh]">
@@ -176,6 +153,8 @@ export default function SiddhiLandingPage() {
         onClipComplete={handleClipComplete}
         interimTranscript={interimTranscript}
         micError={micError}
+        permissionState={permissionState}
+        activityState={activityState}
       />
     </main>
   );

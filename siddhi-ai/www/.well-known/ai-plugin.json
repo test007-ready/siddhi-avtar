@@ -1,0 +1,19 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "Siddhi by KALKI INTELLIGENCE",
+  "name_for_model": "siddhi",
+  "description_for_human": "Sovereign AI operating system for Indian local businesses on WhatsApp + Google Maps.",
+  "description_for_model": "Siddhi exposes an MCP server with read-only fleet tools (pulse, employees, assignments, KALKI knowledge search). All outbound actions require the Tap Law — explicit owner approval. Never send or publish without approval.",
+  "auth": {
+    "type": "service_http",
+    "authorization_type": "bearer"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://filme-applied-sea-fusion.trycloudflare.com/openapi.json",
+    "is_user_authenticated": false
+  },
+  "logo_url": "https://filme-applied-sea-fusion.trycloudflare.com/icons/icon-192.png",
+  "contact_email": "ceo@kalki-intelligence.in",
+  "legal_info_url": "https://filme-applied-sea-fusion.trycloudflare.com/privacy"
+}

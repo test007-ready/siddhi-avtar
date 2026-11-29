@@ -33,24 +33,55 @@ export function useBrowserTTS(onStart?: () => void, onEnd?: () => void): UseBrow
       const voices = window.speechSynthesis.getVoices();
       if (voices.length === 0) return;
 
+      console.log('[TTS] Available voices:', voices.map(v => `${v.name} (${v.lang}) ${v.localService ? 'local' : 'remote'}`).join(', '));
+
+      // Priority: Indian female voices (hi-IN or en-IN with female indicators)
+      const femaleKeywords = ['female', 'woman', 'girl', 'zira', 'heera', 'priya', 'lekha', 'google', 'microsoft'];
+      
+      const isFemaleVoice = (v: SpeechSynthesisVoice) => {
+        const nameLower = v.name.toLowerCase();
+        return femaleKeywords.some(kw => nameLower.includes(kw));
+      };
+
+      // Hindi female voices (highest priority)
+      const hindiFemaleVoice =
+        voices.find((v) => v.lang === 'hi-IN' && v.localService && isFemaleVoice(v)) ||
+        voices.find((v) => v.lang === 'hi-IN' && isFemaleVoice(v)) ||
+        voices.find((v) => v.lang.startsWith('hi') && isFemaleVoice(v));
+
+      // Indian English female voices
+      const indianEnglishFemaleVoice =
+        voices.find((v) => v.lang === 'en-IN' && v.localService && isFemaleVoice(v)) ||
+        voices.find((v) => v.lang === 'en-IN' && isFemaleVoice(v));
+
+      // Any Hindi voice (male fallback)
       const hindiVoice =
         voices.find((v) => v.lang === 'hi-IN' && v.localService) ||
         voices.find((v) => v.lang === 'hi-IN') ||
         voices.find((v) => v.lang.startsWith('hi'));
 
+      // Any Indian English voice
       const indianEnglishVoice =
         voices.find((v) => v.lang === 'en-IN' && v.localService) ||
-        voices.find((v) => v.lang === 'en-IN') ||
-        voices.find((v) => v.lang.startsWith('en-IN'));
+        voices.find((v) => v.lang === 'en-IN');
 
+      // Any Indian voice
       const anyIndianVoice = voices.find(
         (v) => v.lang.includes('IN') || v.name.toLowerCase().includes('india'),
       );
 
-      selectedVoiceRef.current = hindiVoice || indianEnglishVoice || anyIndianVoice || voices[0];
+      // Select with priority: Hindi female > Indian English female > Hindi male > Indian English male > any Indian > default
+      selectedVoiceRef.current = 
+        hindiFemaleVoice || 
+        indianEnglishFemaleVoice || 
+        hindiVoice || 
+        indianEnglishVoice || 
+        anyIndianVoice || 
+        voices[0];
 
       if (selectedVoiceRef.current) {
         setVoiceName(selectedVoiceRef.current.name);
+        console.log('[TTS] Selected voice:', selectedVoiceRef.current.name, selectedVoiceRef.current.lang);
       }
     };
 

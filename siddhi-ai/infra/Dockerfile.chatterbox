@@ -1,0 +1,11 @@
+# infra/Dockerfile.chatterbox — Resemble AI Chatterbox TTS (MIT) · emotional Hindi/English
+# Lazy-loaded: model downloads to /opt/chatterbox-cache on first /tts call.
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg curl ca-certificates && rm -rf /var/lib/apt/lists/*
+# Chatterbox 0.1.7 pins torch==2.6.0 / torchaudio==2.6.0 — match exactly (CPU wheels)
+RUN pip install --no-cache-dir torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir chatterbox-tts==0.1.7 soundfile
+ENV HF_HOME=/opt/chatterbox-cache
+COPY chatterbox_server.py /app/chatterbox_server.py
+EXPOSE 8091
+CMD ["python", "/app/chatterbox_server.py"]

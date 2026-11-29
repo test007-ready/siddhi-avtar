@@ -1,0 +1,26 @@
+# KALKI INTELLIGENCE — SIDDHI
+> Sovereign AI OS for Indian local businesses. Google Maps, reviews, festivals, WhatsApp, GST — under one roof, one WhatsApp, ₹999/month founding pilot. Indore, India.
+
+## What it does
+- **GARIMA** (GBP keeper): Hinglish/Hindi/English review replies — you approve every reply before it sends. 49-point Maps-ranking heatmap. Smart-QR counter page.
+- **ANIMA** (Maps inspector): CWV audit, schema check, review velocity tracking, competitor delta.
+- **PRAKAMYA** (Card studio): 40+ festival offer cards (Diwali, Holi, Onam, Gudi Padwa), QR + UPI baked in, your brand logo.
+- **ISHITVA** (Revenue ledger): UPI counter QR, GST invoice, RFM cohorts, weekly pulse.
+- **VASHITVA** (Closer): WhatsApp inbox-to-zero with tap-to-send approval.
+- **SAMYAMA** (Chief of Staff): routes intent to the eight, briefs you in the morning.
+
+## Who it's for
+Tier-2 and Tier-3 Indian SMBs — grocery, clinics, restaurants, salons, gyms, coaching centres.
+
+## Promise & limits
+- You approve every outbound (the Tap Law). No auto-send, no auto-post, ever.
+- 14-day full refund. ₹999/mo for founding pilots (price locked forever).
+- We never buy reviews, never gate negative reviews, never promise a Maps rank.
+
+## Important URLs
+- App: https://siddhi.kalki-intelligence.in/app/
+- Demo/offer: https://siddhi.kalki-intelligence.in/
+- llms-full.txt: https://siddhi.kalki-intelligence.in/llms-full.txt
+
+## Founder
+Nikhil Singh · hello@kalki-intelligence.in · Indore, Madhya Pradesh, India.

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="corona" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E08A3C"/>
+      <stop offset="38%" stop-color="#FF9A1F"/>
+      <stop offset="62%" stop-color="#FF6A00"/>
+      <stop offset="80%" stop-color="#C73812"/>
+      <stop offset="100%" stop-color="#1A0A08"/>
+    </radialGradient>
+    <radialGradient id="shadowDisc" cx="42%" cy="40%" r="52%">
+      <stop offset="0%" stop-color="#05060A"/>
+      <stop offset="60%" stop-color="#11141A"/>
+      <stop offset="100%" stop-color="#1E222C"/>
+    </radialGradient>
+    <radialGradient id="eyeAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD678"/>
+      <stop offset="55%" stop-color="#FF6A00"/>
+      <stop offset="100%" stop-color="#7A1E08" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8C06A" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#E8C06A" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="96" fill="#050608"/>
+  <rect width="512" height="512" rx="96" fill="#22D3EE" opacity="0.04"/>
+
+  <!-- Corona -->
+  <circle cx="256" cy="256" r="236" fill="url(#corona)"/>
+  <circle cx="256" cy="256" r="212" fill="url(#corona)" opacity="0.9"/>
+  <circle cx="256" cy="256" r="185" fill="#C73812" opacity="0.85"/>
+
+  <!-- Shadow disc -->
+  <circle cx="256" cy="256" r="160" fill="url(#shadowDisc)"/>
+  <path d="M128 250 A148 148 0 0 1 232 140" stroke="#7E8AA0" stroke-width="3" stroke-opacity="0.35" fill="none" stroke-linecap="round"/>
+
+  <!-- Horns -->
+  <path d="M212 120 C228 82 258 62 296 58 C276 100 252 130 224 160 Z" fill="#232833"/>
+  <path d="M212 120 C228 82 258 62 296 58" stroke="#DCC06A" stroke-width="6" stroke-opacity="0.8" fill="none" stroke-linecap="round"/>
+  <path d="M300 120 C284 82 254 62 216 58 C236 100 260 130 288 160 Z" fill="#232833"/>
+  <path d="M300 120 C284 82 254 62 216 58" stroke="#DCC06A" stroke-width="6" stroke-opacity="0.8" fill="none" stroke-linecap="round"/>
+
+  <!-- Left eye -->
+  <ellipse cx="196" cy="260" rx="46" ry="18" fill="url(#eyeAura)"/>
+  <ellipse cx="196" cy="260" rx="26" ry="9" fill="#FFD678"/>
+  <rect x="176" y="256" width="40" height="8" rx="4" fill="#05060A"/>
+
+  <!-- Right eye -->
+  <ellipse cx="316" cy="260" rx="46" ry="18" fill="url(#eyeAura)"/>
+  <ellipse cx="316" cy="260" rx="26" ry="9" fill="#FFD678"/>
+  <rect x="296" y="256" width="40" height="8" rx="4" fill="#05060A"/>
+
+  <!-- Gold hairline glint upper-right -->
+  <path d="M336 92 C386 108 418 162 424 224" stroke="url(#glint)" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.9"/>
+</svg>

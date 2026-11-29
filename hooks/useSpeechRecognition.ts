@@ -6,10 +6,10 @@ interface UseSpeechRecognitionReturn {
   isListening: boolean;
   transcript: string;
   interimTranscript: string;
-  startListening: () => void;
+  startListening: () => Promise<void>;
   stopListening: () => void;
   pauseListening: () => void;
-  resumeListening: () => void;
+  resumeListening: () => Promise<void>;
   resetTranscript: () => void;
   isSupported: boolean;
   hasInterim: boolean;
@@ -21,10 +21,52 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
   const [interimTranscript, setInterimTranscript] = useState('');
   const [isSupported, setIsSupported] = useState(false);
   const [hasInterim, setHasInterim] = useState(false);
+  const [micPermissionGranted, setMicPermissionGranted] = useState(false);
   const recognitionRef = useRef<any>(null);
   const shouldRestartRef = useRef(false);
   const restartDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const userStoppedRef = useRef(false);
+  const micPermissionRequested = useRef(false);
+
+  const requestMicPermission = useCallback(async (): Promise<boolean> => {
+    // Return cached permission if already granted
+    if (micPermissionGranted) {
+      console.log('[STT] Mic permission already granted (cached)');
+      return true;
+    }
+
+    // Prevent multiple simultaneous requests
+    if (micPermissionRequested.current) {
+      console.log('[STT] Mic permission request already in progress');
+      return false;
+    }
+
+    try {
+      micPermissionRequested.current = true;
+      
+      if (!navigator.mediaDevices?.getUserMedia) {
+        console.error('[STT] getUserMedia not supported');
+        micPermissionRequested.current = false;
+        return false;
+      }
+
+      console.log('[STT] Requesting mic permission...');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      console.log('[STT] Mic permission granted');
+      
+      // Stop all tracks immediately (we just needed the permission)
+      stream.getTracks().forEach(track => track.stop());
+      
+      // Cache the permission state
+      setMicPermissionGranted(true);
+      micPermissionRequested.current = false;
+      return true;
+    } catch (err) {
+      console.error('[STT] Mic permission denied:', err);
+      micPermissionRequested.current = false;
+      return false;
+    }
+  }, [micPermissionGranted]);
 
   useEffect(() => {
     const SpeechRecognition =
@@ -126,11 +168,36 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     };
   }, []);
 
-  const startListening = useCallback(() => {
+  // Pre-request mic permission on first user interaction
+  useEffect(() => {
+    const preRequestPermission = async () => {
+      if (!micPermissionGranted && !micPermissionRequested.current) {
+        console.log('[STT] Pre-requesting mic permission on user interaction');
+        await requestMicPermission();
+      }
+    };
+
+    document.addEventListener('click', preRequestPermission, { once: true });
+    document.addEventListener('touchstart', preRequestPermission, { once: true });
+
+    return () => {
+      document.removeEventListener('click', preRequestPermission);
+      document.removeEventListener('touchstart', preRequestPermission);
+    };
+  }, [micPermissionGranted, requestMicPermission]);
+
+  const startListening = useCallback(async () => {
     if (!recognitionRef.current) {
       console.error('[STT] Recognition not initialized');
       return;
     }
+
+    const granted = await requestMicPermission();
+    if (!granted) {
+      console.error('[STT] Cannot start — mic permission not granted');
+      return;
+    }
+
     userStoppedRef.current = false;
     shouldRestartRef.current = true;
     setTranscript('');
@@ -142,7 +209,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     } catch (err) {
       console.error('[STT] Start failed:', err);
     }
-  }, []);
+  }, [requestMicPermission]);
 
   const stopListening = useCallback(() => {
     if (!recognitionRef.current) return;
@@ -166,8 +233,15 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     } catch {}
   }, []);
 
-  const resumeListening = useCallback(() => {
+  const resumeListening = useCallback(async () => {
     if (!recognitionRef.current) return;
+
+    const granted = await requestMicPermission();
+    if (!granted) {
+      console.error('[STT] Cannot resume — mic permission not granted');
+      return;
+    }
+
     userStoppedRef.current = false;
     shouldRestartRef.current = true;
     setTranscript('');
@@ -177,7 +251,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
       recognitionRef.current.start();
       setIsListening(true);
     } catch {}
-  }, []);
+  }, [requestMicPermission]);
 
   const resetTranscript = useCallback(() => {
     setTranscript('');

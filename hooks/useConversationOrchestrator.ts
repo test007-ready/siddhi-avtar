@@ -4,6 +4,11 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import {
   evaluateDecisionSync,
   getIdleDecision,
+  getNudgeDecision,
+  getSuccessDecision,
+  getFarewellDecision,
+  getNameClarifyDecision,
+  getPhoneClarifyDecision,
   type DecisionResult,
 } from '@/lib/avatar/decisionEngine';
 import {
@@ -73,10 +78,10 @@ export function useConversationOrchestrator() {
     if (currentPhase === 'SUCCESS' || currentPhase === 'INIT') return;
 
     inactivityTimer.current = setTimeout(() => {
-      const nudgeDecision = evaluateDecisionSync('', stateRef.current.step, stateRef.current.userName, 'nudge');
+      const nudgeDecision = getNudgeDecision(stateRef.current.step);
       setState((prev) => ({
         ...prev,
-        avatarState: transitionToSpeaking('NUDGE', 'warm'),
+        avatarState: transitionToSpeaking(nudgeDecision.clipKey, nudgeDecision.emotion),
         displayText: nudgeDecision.spokenText,
         lastDecision: nudgeDecision,
       }));
@@ -167,13 +172,13 @@ export function useConversationOrchestrator() {
           return;
         }
         // Name not clear, ask again
-        const clarifyDecision = evaluateDecisionSync('', 0, '', 'clarify');
+        const clarifyDecision = getNameClarifyDecision();
         setState((prev) => ({
           ...prev,
           phase: 'ASKING_NAME',
           lastDecision: clarifyDecision,
-          avatarState: transitionToSpeaking('CLARIFY', 'neutral'),
-          displayText: 'माफ़ कीजिए, क्या आप अपना नाम दोबारा बता सकते हैं?',
+          avatarState: transitionToSpeaking(clarifyDecision.clipKey, clarifyDecision.emotion),
+          displayText: clarifyDecision.spokenText,
           isProcessing: false,
           messages: newMessages,
         }));
@@ -235,7 +240,32 @@ export function useConversationOrchestrator() {
           };
 
           const result = await submitLead(leadData);
-          const decision = evaluateDecisionSync('', 4, s.userName);
+
+          if (!result.success) {
+            // Stay on the phone step so the visitor can retry: a lost lead must never be shown as done.
+            const failureDecision: DecisionResult = {
+              ...getFarewellDecision(s.userName),
+              spokenText:
+                'हमारी सिस्टम अभी आपकी डिटेल्स सेव नहीं कर पाई। एक बार फिर नंबर भेजिए, या थोड़ी देर बाद कोशिश कीजिए।',
+            };
+            setState((prev) => ({
+              ...prev,
+              phone: phoneClean,
+              phase: 'CAPTURING_PHONE',
+              lastDecision: failureDecision,
+              avatarState: transitionToSpeaking(
+                failureDecision.clipKey,
+                failureDecision.emotion,
+              ),
+              displayText: failureDecision.spokenText,
+              leadSubmitted: false,
+              isProcessing: false,
+              messages: newMessages,
+            }));
+            return;
+          }
+
+          const decision = getSuccessDecision(s.userName);
 
           setState((prev) => ({
             ...prev,
@@ -243,7 +273,7 @@ export function useConversationOrchestrator() {
             phase: 'SUCCESS',
             step: 5,
             lastDecision: decision,
-            avatarState: transitionToSpeaking('THANKS', 'warm'),
+            avatarState: transitionToSpeaking(decision.clipKey, decision.emotion),
             displayText: decision.spokenText,
             leadSubmitted: result.success,
             isProcessing: false,
@@ -253,12 +283,12 @@ export function useConversationOrchestrator() {
         }
 
         // Phone not valid
-        const clarifyDecision = evaluateDecisionSync('', 3, s.userName, 'clarify');
+        const clarifyDecision = getPhoneClarifyDecision(s.step);
         setState((prev) => ({
           ...prev,
           lastDecision: clarifyDecision,
-          avatarState: transitionToSpeaking('CLARIFY', 'neutral'),
-          displayText: 'कृपया सही 10 अंकों का WhatsApp नंबर बोलिए।',
+          avatarState: transitionToSpeaking(clarifyDecision.clipKey, clarifyDecision.emotion),
+          displayText: clarifyDecision.spokenText,
           isProcessing: false,
         }));
         return;
@@ -285,11 +315,11 @@ export function useConversationOrchestrator() {
           });
           return;
         }
-        const byeDecision = evaluateDecisionSync('', 5, s.userName);
+        const byeDecision = getFarewellDecision(s.userName);
         setState((prev) => ({
           ...prev,
           lastDecision: byeDecision,
-          avatarState: transitionToSpeaking('THANKS', 'warm'),
+          avatarState: transitionToSpeaking(byeDecision.clipKey, byeDecision.emotion),
           displayText: byeDecision.spokenText,
           isProcessing: false,
         }));

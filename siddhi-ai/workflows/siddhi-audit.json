@@ -1,0 +1,72 @@
+{
+  "id": "siddhi-audit-v1",
+  "name": "SIDDHI · Audit",
+  "active": false,
+  "nodes": [
+    {
+      "id": "webhook1",
+      "name": "Audit Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "parameters": {
+        "path": "siddhi-audit",
+        "httpMethod": "POST",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "fetch1",
+      "name": "Fetch Site",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.body && ($json.body.site || $json.site) }}",
+        "options": {
+          "responseFormat": "text",
+          "timeout": 7000,
+          "allowUnauthorizedCerts": true,
+          "fullResponse": true
+        }
+      }
+    },
+    {
+      "id": "audit1",
+      "name": "Score Audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [640, 300],
+      "parameters": {
+        "jsCode": "const input = $input.first().json || {};\nconst raw = $input.first().body || $input.all()[0]?.json?.body || {};\nconst jobId = Number(raw.job_id || input.job_id || 0);\nconst site = String(raw.site || input.site || (input.body && input.body.site) || '').trim();\nconst reqBody = (input.body && typeof input.body === 'object') ? input.body : {};\nconst jobId2 = Number(reqBody.job_id || jobId);\nconst site2 = String(reqBody.site || site).trim();\nlet body = '';\nlet status = 0;\ntry { body = typeof input.body === 'string' ? input.body : String(input.body?.body ?? input.text ?? input.data ?? ''); } catch(e) { body = ''; }\nif (!body && input.response) body = String(input.response.body || '');\nif (!body && typeof input === 'string') body = input;\nif (input.statusCode !== undefined) status = Number(input.statusCode) || 200;\ntry { const lj = JSON.parse(JSON.stringify(input)); if (lj && lj.statusCode) status = Number(lj.statusCode) || status; } catch(e){}\nconst html = String(body || '');\nconst has = (re) => re.test(html);\nconst len = html.length;\nconst markers = {\n  reachable: status >= 200 && status < 400,\n  https: /^https:/i.test(site2),\n  title: has(/<title[^>]*>[^<]{8,180}<\\/title>/i),\n  meta_desc: has(/<meta[^>]+name=[\"']description[\"']/i),\n  h1: has(/<h1[^>]*>[^<]{4,160}<\\/h1>/i),\n  schema_ldjson: (html.match(/<script[^>]+type=[\"']application\\/ld\\+json[\"']/gi) || []).length,\n  phone_tel: /tel:/i.test(html) || /(\\+?91[-\\s]?\\d{5}[-\\s]?\\d{5})/.test(html) || /(?:0?\\d{2,4}[-\\s]?\\d{6,8})/.test(html),\n  email: /[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}/i.test(html),\n  cta_words: (html.match(/(contact|call|book|reserve|order|whatsapp|appointment|enquire|quote)/gi) || []).length,\n  lang_attr: /<html[^>]+lang=/i.test(html),\n  headings: (html.match(/<h[12][^>]*>/gi) || []).length,\n  imgs: (html.match(/<img[^>]+>/gi) || []).length,\n  alt_text: (html.match(/alt=[\"'][^\"']+[\"']/gi) || []).length,\n  word_count: (html.replace(/<[^>]+>/g, ' ').trim().split(/\\s+/).filter(Boolean)).length\n};\nlet score = 0;\nif (markers.reachable) score += 25;\nif (markers.https) score += 6;\nif (markers.title) score += 10;\nif (markers.meta_desc) score += 10;\nif (markers.h1) score += 8;\nif (markers.schema_ldjson > 0) score += 12;\nscore += Math.min(9, markers.cta_words) ;\nif (markers.phone_tel) score += 4;\nif (markers.email) score += 3;\nif (markers.lang_attr) score += 3;\nif (markers.alt_text > 0) score += Math.min(5, Math.floor(markers.alt_text / 2));\nif (markers.word_count > 250) score += 3;\nif (markers.word_count > 800) score += 2;\nmarkers.byte_size = len;\nmarkers.snapshot = html.slice(0, 400);\nreturn [{ json: { job_id: jobId2, site: site2, score, markers } }];\n"
+      }
+    },
+    {
+      "id": "post1",
+      "name": "Write Back",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [840, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://siddhi-api:3100/internal/audit-done",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ token: 'SIDDHI_HOOK_TOKEN_VALUE', job_id: $json.job_id, site: $json.site, score: $json.score, markers: $json.markers }) }}",
+        "options": { "timeout": 8000 }
+      }
+    }
+  ],
+  "connections": {
+    "Audit Webhook": { "main": [[ { "node": "Fetch Site", "type": "main", "index": 0 } ]] },
+    "Fetch Site": { "main": [[ { "node": "Score Audit", "type": "main", "index": 0 } ]] },
+    "Score Audit": { "main": [[ { "node": "Write Back", "type": "main", "index": 0 } ]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "instanceId": "siddhi-audit-v1-meta" },
+  "staticData": null,
+  "tags": []
+}

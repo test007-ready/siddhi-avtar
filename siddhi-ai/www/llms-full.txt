@@ -1,0 +1,33 @@
+# KALKI INTELLIGENCE — SIDDHI (full)
+> Indian Tier-2/3 SMBs lose ₹30,000–₹1,50,000/month to 5 silent leaks: an unanswered Google Maps profile, 1-star reviews with no reply, no festival-time content, no UPI-at-counter collection flow, and a phone that rings out. SIDDHI closes all five for ₹999/mo — with the owner approving every single outbound message.
+
+## The eight Ashta Siddhis (specialists)
+1. SAMYAMA — Chief of Staff. Reads intent, briefs the room, routes work.
+2. ANIMA — Maps Inspector. CWV/schema/review-velocity/rival delta. Hindi-first findings.
+3. GARIMA — GBP Keeper. Pin, hours, review replies, protects the listing. 49-point geo-grid.
+4. LAGHIMA — Web Architect. Speed audits, schema JSON-LD, PR-only code changes; never auto-commits.
+5. PRAPTI — Link Weaver. IndiaMART/Justdial/GST/Tally reads, never writes without the owner.
+6. PRAKAMYA — Card Studio. 40+ festival packs, Smart-QR, offer cards with QR + UPI.
+7. ISHITVA — Revenue Ledger. UPI links, GST bills, RFM cohorts, weekly pulse.
+8. MAHIMA — Paid Media. Google/Meta/CTWA ads with ROAS circuit-breaker.
+9. VASHITVA — Closer. Hinglish/Hindi/Tamil replies, inbox-zero mornings.
+
+(Nine includes SAMYAMA as the router; VASHITVA + MAHIMA are specialists under it.)
+
+## The counter Smart-QR (GARIMA)
+One QR on the counter. Customer scans →
+1. taps "Write a review" → chooses experience tags (Hinglish) → copies a pre-written review → lands in Google Maps review box.
+2. taps "WhatsApp the shop" → pings the owner's WA directly (before a bad public review ever happens).
+3. taps "See today's offer" → the day's offer card with UPI QR.
+
+## GSTR-ready GST invoice (ISHITVA)
+Counter GST invoice in 20 seconds — HSN/SAC, CGST/SGST split, GSTIN validated — emailed + WhatsApp'd.
+
+## Pricing
+₹999/mo founding pilot (locked forever for first 100). ₹1,999 growth. ₹4,999 dominate (includes managed Meta/Google ads). 14-day refund.
+
+## What we will NEVER do
+Buy reviews. Gate reviews by star rating. Promise rankings. Send without the owner's tap. Sell data.
+
+## Contact
+Nikhil Singh · hello@kalki-intelligence.in · Siddhi — Indore, India.

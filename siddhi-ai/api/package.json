@@ -1,0 +1,12 @@
+{
+  "name": "siddhi-api",
+  "version": "0.8.1",
+  "private": true,
+  "dependencies": {
+    "pg-boss": "^10.3.2",
+    "qrcode": "^1.5.4",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "nodemailer": "^10.6.1",
+    "playwright-core": "file:vendor/playwright-core-1.65.1.tgz"
+  }
+}

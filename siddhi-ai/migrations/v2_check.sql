@@ -1,0 +1,1 @@
+select column_name from information_schema.columns where table_name='siddhi_staged_ops' and column_name in ('batch_id','payload_sha256','execution_status','zernio_draft_id','widget_envelope','approved_at');

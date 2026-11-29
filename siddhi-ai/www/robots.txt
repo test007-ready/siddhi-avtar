@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /internal/
+Disallow: /api/
+Disallow: /app/
+Disallow: /llms.txt
+Allow: /
+
+Sitemap: https://filme-applied-sea-fusion.trycloudflare.com/sitemap.xml

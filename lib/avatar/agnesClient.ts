@@ -32,7 +32,7 @@ export async function sendToAgnesAI(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: trimmed, context }),
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(1800),
     });
 
     if (!res.ok) return FALLBACK_RESPONSE;
